@@ -1,0 +1,9 @@
+/*
+| CSS KHUSUS — halaman Detail Jastip (pesen-jastip/detail-jastip).
+| Komponen kartu postingan sendiri ada di CSS global (.post-card).
+*/
+@reference '../app.css';
+
+.detail-jastip { @apply -mt-[6px] mb-4 pb-5; }
+.detail-jastip .post-foot { @apply mt-2; }
+.detail-jastip .btn { @apply text-[14px]; }
