@@ -1,0 +1,14 @@
+/*
+| CSS KHUSUS — halaman status dengan maskot (Tunggu, ACC, Berhasil diposting).
+*/
+@reference '../app.css';
+
+.status-page { @apply flex flex-1 flex-col items-center px-4 pt-[148px] pb-[17px] text-center; }
+.status-page__mascot { @apply h-[276px] w-auto max-w-none; }
+.status-page__title { @apply mt-[32px] max-w-[320px] text-[27px] leading-[33px] font-bold tracking-[-0.2px] text-black; }
+.status-page__action { @apply mt-auto w-full; }
+
+/* variasi: "Jastip berhasil diposting" (maskot sedikit lebih kecil & tombol lebih naik) */
+.status-page--berhasil { @apply pt-[177px] pb-[22px]; }
+.status-page--berhasil .status-page__mascot { @apply h-[250px]; }
+.status-page--berhasil .status-page__title { @apply mt-[33px]; }
