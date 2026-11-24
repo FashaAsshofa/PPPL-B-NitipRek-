@@ -1,0 +1,18 @@
+/* Design token (diambil dari Figma). Otomatis jadi utility: bg-brand, text-navy, rounded-card, dst. */
+@theme {
+    --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --color-brand: #ff6e37;      /* oranye utama (tombol, tab aktif, ikon +) */
+    --color-ink: #333333;        /* teks utama */
+    --color-navy: #274b6b;       /* nama user & ikon aksi timeline */
+    --color-mute: #9b9b9b;       /* teks sekunder (waktu, harga ongkir) */
+    --color-placeholder: #d4d4d4;
+    --color-surface: #f3f3f3;    /* background halaman & field abu-abu */
+    --color-line: #ececec;       /* garis tipis / border field */
+    --color-ok: #3ecf5e;         /* badge "x JAM LAGI" hijau */
+    --color-warn: #fab60d;       /* badge kuning */
+    --color-danger: #e84d48;     /* badge merah, Tutup/Hapus */
+
+    --radius-card: 12px;
+    --radius-field: 16px;
+}

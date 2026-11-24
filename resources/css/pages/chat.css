@@ -1,0 +1,26 @@
+/*
+| CSS KHUSUS — halaman chat (header, gelembung pesan, kolom input).
+*/
+@reference '../app.css';
+
+.chat-header { @apply flex h-14 shrink-0 items-center gap-2 bg-white pr-[10px] pl-[2px]; }
+.chat-header__name { @apply text-[12px] font-bold text-ink; }
+.chat-page .status-bar { @apply h-[29px]; }
+.chat-header__actions { @apply ml-auto flex items-center gap-4 text-brand; }
+
+.chat-body { @apply flex flex-1 flex-col gap-[5px] px-6 pt-3 pb-4; }
+.bubble {
+    @apply relative max-w-[240px] rounded-[12px] px-[7px] py-[5px] text-[10px] leading-[13px] font-normal;
+}
+.bubble__meta { @apply ml-[6px] inline-flex items-center gap-[2px] align-bottom text-[6px] leading-[10px] font-light; }
+.bubble--out { @apply self-end rounded-br-[3px] bg-brand text-white; }
+.bubble--out .bubble__meta { @apply text-white/60; }
+.bubble--in { @apply -ml-[2px] self-start rounded-bl-[3px] bg-white text-ink; }
+.bubble--in .bubble__meta { @apply text-[#d0d0d0]; }
+.bubble--image { @apply w-[172px] rounded-[14px] rounded-br-[3px] p-[10px] pb-[3px]; }
+.bubble--image img { @apply h-[170px] w-full rounded-[10px] object-cover; }
+.bubble--image .bubble__meta { @apply mt-[1px] flex justify-end; }
+
+.chat-input { @apply sticky bottom-0 mt-auto flex h-[62px] shrink-0 items-center gap-[14px] border-t border-[#e0e0e0] bg-white pr-[10px] pl-[19px]; }
+.chat-input__field { @apply h-[46px] flex-1 rounded-[18px] border-[1.5px] border-[#d6d6d6] bg-surface px-3 text-[12px]; }
+.chat-input__tools { @apply flex items-center gap-[19px] text-brand; }

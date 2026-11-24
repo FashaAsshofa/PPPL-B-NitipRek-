@@ -1,0 +1,130 @@
+/*
+| Komponen global (dipakai banyak halaman).
+| Pakai di blade: <button class="btn btn-primary">, <div class="card">, dst.
+| Ukuran dalam px mengikuti frame Figma 360 px (export 1080 px = 3x).
+*/
+@layer components {
+
+    /* ---------- Kerangka layar mobile 360px ---------- */
+    .screen {
+        @apply relative mx-auto flex min-h-dvh w-full max-w-[360px] flex-col bg-surface;
+    }
+    .status-bar {
+        @apply flex h-9 shrink-0 items-center justify-between pr-4 pl-[26px] text-[14px] font-semibold text-black;
+    }
+    .status-bar__icons { @apply flex items-center gap-[5px]; }
+
+    .app-bar { @apply flex h-10 shrink-0 items-center gap-[6px] pr-4 pl-[2px]; }
+    .app-bar__back { @apply flex size-8 items-center justify-center text-ink; }
+    .app-bar__title { @apply text-[14px] font-semibold text-ink; }
+    .app-bar__title--sm { @apply text-[12px] font-bold; }
+
+    /* ---------- Kartu & pemisah ---------- */
+    .card { @apply mx-4 rounded-card bg-white; }
+    .divider { @apply h-[2px] rounded-full bg-line; }
+    .divider-inset { @apply mr-[7px] h-[2px] rounded-full bg-line; }
+
+    /* ---------- Tombol (tinggi 38px) ---------- */
+    .btn {
+        @apply flex h-[38px] w-full items-center justify-center gap-2 rounded-full text-center text-[12px] font-semibold transition active:scale-[0.99];
+    }
+    .btn-primary { @apply bg-brand text-white; }
+    .btn-outline { @apply border-[1.5px] border-brand bg-white text-brand; }
+    .btn-outline-danger { @apply border-[1.5px] border-danger bg-white text-danger; }
+    .btn-soft { @apply bg-surface text-ink; }
+    .btn-soft-brand { @apply bg-surface text-brand; }
+    .btn-sm { @apply h-[27px] w-auto px-[10px] text-[11px]; }
+    .btn-lg { @apply h-[42px] text-[15px] font-bold; }
+
+    /* ---------- Chip kategori ---------- */
+    .chip { @apply inline-flex h-[23px] items-center rounded-full bg-brand px-[14px] text-[10px] font-semibold text-white; }
+    .chip-outline { @apply inline-flex h-[24px] shrink-0 items-center rounded-full border-[1.5px] border-brand bg-white px-3 text-[10px] font-semibold text-navy; }
+    .chip-outline.is-active { @apply bg-brand text-white; }
+
+    /* ---------- Badge ---------- */
+    .badge { @apply inline-flex items-center justify-center rounded-full px-[9px] py-[5px] text-[7.5px] font-bold uppercase leading-none text-white; }
+    .badge-ok { @apply bg-ok; }
+    .badge-warn { @apply bg-warn; }
+    .badge-danger { @apply bg-danger; }
+    .badge-status { @apply rounded-full px-2 py-[5px] text-[9px] font-semibold normal-case; }
+    .badge-dark { @apply bg-ink; }
+
+    /* ---------- Field (baris input dengan tombol +) ---------- */
+    .field-row {
+        @apply flex h-[38px] w-full items-center justify-between rounded-full border border-line bg-white pr-[10px] pl-[11px] text-[12px] font-normal text-ink;
+    }
+    .field-row--hint { @apply font-light text-placeholder; }
+    .field-row--bold { @apply font-medium text-ink; }
+    .field-row__plus { @apply text-brand; }
+
+    /* ---------- Daftar menu (nama kiri, harga kanan) ---------- */
+    .menu-row { @apply flex h-12 items-center justify-between pr-[5px] pl-3 text-[12px] font-medium text-ink; }
+    .loc-row { @apply flex h-12 items-center gap-2 pl-3 text-[12px] font-medium text-ink; }
+
+    /* ---------- Kartu postingan (Detail Jastip, Timeline, ...) ---------- */
+    .post-card { @apply mx-4 rounded-card bg-white px-[14px] pt-[17px] pb-[9px]; }
+    .post-head { @apply flex items-center gap-2; }
+    .post-head__name { @apply text-[13px] leading-none font-semibold text-navy; }
+    .post-head__rate { @apply flex items-center gap-1 text-[13px] font-bold text-ink; }
+    .post-head__time { @apply ml-auto text-[10px] font-light text-mute; }
+    .post-title { @apply mt-[8px] text-[24px] leading-[28px] font-bold tracking-[-0.2px] text-ink; }
+    .post-desc { @apply mt-2 text-justify text-[11px] leading-[14px] font-normal text-ink; }
+    .post-photo { @apply mt-[14px] -mx-[3px] h-[200px] w-[calc(100%+6px)] max-w-none rounded-[12px] object-cover; }
+    .post-foot { @apply mt-[11px] flex items-center gap-[7px] text-navy; }
+    .post-foot__note { @apply ml-auto mr-1 text-[7.5px] font-normal text-ink; }
+
+    /* ---------- Tab bawah (Dashboard Jastip) ---------- */
+    .bottom-tabs { @apply sticky bottom-0 mt-auto flex w-full shrink-0 border-t border-[#e0e0e0] bg-white; }
+    .bottom-tabs__item {
+        @apply relative flex h-[62px] flex-1 items-center justify-center px-3 text-center text-[12px] leading-[15px] font-normal text-mute;
+    }
+    .bottom-tabs__item.is-active { @apply font-bold text-brand; }
+    .bottom-tabs__item.is-active::after {
+        content: '';
+        @apply absolute bottom-0 left-1/2 h-[3px] -translate-x-1/2 rounded-t-full bg-brand;
+        width: var(--tab-underline, 70%);
+    }
+
+    /* ---------- Bottom sheet / popup ---------- */
+    .overlay { @apply flex min-h-dvh w-full flex-col justify-end bg-black/50; }
+    .sheet { @apply mx-auto w-full max-w-[360px] rounded-t-[24px] bg-white px-4 pt-[19px] pb-4; }
+    .sheet__title { @apply mb-3 text-[15px] font-semibold text-ink; }
+
+    /* ---------- Rincian pesanan (nama | jumlah | harga) + total ---------- */
+    .order-line { @apply grid grid-cols-[1fr_auto_82px] items-center gap-x-2 px-[2px] text-[11px] font-semibold leading-[19px] text-ink; }
+    .order-line > :nth-child(2) { @apply w-[88px] pl-0; }
+    .order-line > :last-child { @apply text-right font-normal text-mute; }
+    .order-total { @apply mt-[2px] flex items-center justify-end gap-2 pr-[3px] text-[16px] leading-6 font-semibold tracking-wide text-ink; }
+    .order-total__rp { @apply rounded-[4px] bg-brand px-[5px] py-[2px] text-[7px] font-semibold leading-none text-white; }
+
+    /* ---------- Avatar ---------- */
+    .avatar { @apply size-8 shrink-0 rounded-full object-cover; }
+}
+
+@layer components {
+    /* ---------- Header beranda (logo + pencarian) & bar kategori ---------- */
+    .home-header { @apply rounded-b-[28px] bg-brand pb-[10px]; }
+    .home-header .status-bar { @apply h-[34px] text-white; }
+    .home-header__row { @apply flex items-center gap-[10px] px-4; }
+    .home-header__brand { @apply flex items-center gap-2 text-[18px] font-bold text-white; }
+    .home-header__logo { @apply size-[39px] rounded-full bg-white object-contain p-[4px]; }
+    .home-search { @apply ml-auto flex h-[44px] w-[178px] items-center justify-between rounded-full bg-white pr-4 pl-4 text-[13px] font-light text-placeholder; }
+    .home-search svg { @apply text-ink; }
+    .category-bar { @apply relative z-10 mx-[11px] mt-[2px] flex items-center gap-[7px] rounded-[16px] bg-white py-[11.5px] pr-3 pl-[8px] shadow-[0_6px_18px_rgba(0,0,0,0.08)]; }
+    .category-bar__list { @apply flex flex-1 items-center gap-[7px] overflow-hidden; }
+    .category-bar__filter { @apply shrink-0 text-navy; }
+
+    /* ---------- Navigasi bawah (beranda) ---------- */
+    .bottom-nav { @apply sticky bottom-0 z-20 mt-auto flex h-[62px] w-full shrink-0 items-center justify-around border-t border-line bg-white text-navy; }
+    .bottom-nav__item { @apply relative flex h-full flex-1 items-center justify-center; }
+    .bottom-nav__item.is-active { @apply text-brand; }
+    .bottom-nav__item.is-active::after { content: ''; @apply absolute bottom-0 left-1/2 h-[3px] w-[47px] -translate-x-1/2 rounded-t-full bg-brand; }
+
+    /* ---------- Tombol aksi melayang (+) ---------- */
+    .fab { @apply absolute right-[16px] bottom-[96px] z-30 flex size-[54px] items-center justify-center rounded-full bg-brand text-white shadow-[0_6px_16px_rgba(255,110,55,0.45)]; }
+}
+
+@layer components {
+    .post-items-label { @apply mt-[14px] mb-2 text-[12px] font-bold text-navy; }
+    .post-item { @apply flex h-[39px] items-center justify-between rounded-[12px] bg-surface px-3 text-[12px] font-semibold text-ink; }
+}

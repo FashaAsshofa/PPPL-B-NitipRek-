@@ -1,11 +1,20 @@
+/*
+|--------------------------------------------------------------------------
+| CSS GLOBAL — NitipRek!
+|--------------------------------------------------------------------------
+| Dimuat oleh layouts/app.blade.php, jadi berlaku untuk SEMUA halaman blade.
+| Isinya: Tailwind, font, design token, base style, dan komponen yang dipakai
+| berulang (tombol, kartu, app bar, bottom tab, popup/sheet, dll).
+|
+| CSS khusus satu halaman / satu kelompok halaman ada di resources/css/pages/.
+*/
 @import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
+@source '../views/**/*.blade.php';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-}
+@import './global/theme.css';
+@import './global/base.css';
+@import './global/components.css';
+
+@import './global/screens.css';

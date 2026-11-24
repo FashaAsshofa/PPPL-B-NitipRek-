@@ -1,0 +1,20 @@
+/*
+| CSS KHUSUS — QRIS & rekening pembayaran
+| Dipakai: pesen-jastip/bayar-jastip, tambah-jastip/tambah-titip-2 & tambah-titip-2-qris.
+*/
+@reference '../app.css';
+
+.pay-card { @apply mx-4 rounded-card bg-white px-[14px] pt-[12px] pb-[12px]; }
+.pay-card__title { @apply text-[14px] leading-5 font-semibold text-ink; }
+/* gambar QRIS 720x986 diskalakan 1,35x lalu dipotong frame (sesuai crop Figma) */
+.pay-qris { @apply relative mt-[14px] h-[343px] w-full overflow-hidden rounded-[14px] bg-white; }
+.pay-qris--tall { @apply h-[347px]; }
+.pay-qris img { @apply absolute -top-[52px] -left-[13px] h-auto w-[324px] max-w-none; }
+.pay-qris--empty { @apply mt-[14px] flex h-[251px] w-full items-center justify-center rounded-[18px] bg-surface; }
+.pay-qris--empty span { @apply flex size-[68px] items-center justify-center rounded-[12px] bg-[#d6d6d6] text-surface; }
+.pay-account {
+    @apply flex h-10 items-center justify-between rounded-full bg-surface px-[10px] text-[12px] font-semibold text-ink;
+}
+.pay-accounts { @apply mt-3 flex flex-col gap-3; }
+.pay-actions { @apply mt-[14px]; }
+

@@ -1,0 +1,23 @@
+.nr-auth {background:white;min-height:100dvh;padding:94px 16px 40px}
+.nr-auth .brand {width:260px;margin:0 auto 50px}
+.nr-auth label,.nr-account label {display:block;font-weight:700;margin:14px 0 8px}
+.nr-auth input,.nr-account input {width:100%;padding:10px 12px;border-radius:14px;border:1px solid #eee;background:white;font-size:14px}
+.nr-auth p {text-align:center;margin:16px 0;font-size:14px}
+.nr-auth .social {border:1px solid #d4d4d4;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px;height:42px;margin:8px 0;font-size:14px;font-weight:700}
+.social img {width:20px}.nr-accent {color:#ff7035}
+.nr-hero {background:#ff7035;color:white;border-radius:0 0 32px 32px;text-align:center}
+.nr-hero h1 {font-size:28px;font-weight:700;padding:20px 0 31px}
+.nr-panel {background:white;border-radius:14px;padding:14px;margin:9px 16px}
+.nr-tabs {display:flex;gap:4px;margin:10px 14px;background:white;padding:11px;border-radius:36px}
+.nr-tabs a {flex:1;text-align:center;padding:5px 0;border:1px solid #ff7035;border-radius:20px;font-size:10px;color:#ff7035}
+.nr-tabs [aria-current="page"] {background:#ff7035;color:white}
+.nr-row {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.nr-price {background:#f3f3f3;border-radius:12px;padding:11px;margin:7px 0;font-size:12px;font-weight:700}
+.nr-orders {padding-bottom:68px}.nr-orders h2,.nr-account h1 {font-size:24px;font-weight:700}
+.nr-account {padding:8px 16px}.nr-account input {border:0}.nr-action {display:block;text-align:center;width:100%;padding:10px;background:#f3f3f3;border-radius:12px;margin-top:7px;font-weight:600;font-size:13px}
+.nr-panel dialog {margin:auto auto 0;width:min(360px,100%);border:0;border-radius:15px 15px 0 0;padding:16px}
+.nr-panel dialog::backdrop {background:#0005}
+.nr-rating label {cursor:pointer;color:#ff7035;font-size:28px}.nr-rating input {accent-color:#ff7035}
+.nr-sticky {margin:auto 16px 16px}
+
+.nr-hero .status-bar {color:white}
