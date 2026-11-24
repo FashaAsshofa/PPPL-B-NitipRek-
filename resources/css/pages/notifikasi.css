@@ -1,0 +1,13 @@
+/*
+| CSS KHUSUS — kartu notifikasi (toast) "Jastip telah di ACC".
+*/
+@reference '../app.css';
+
+.notif { @apply flex min-h-[96px] w-[328px] items-center gap-[14px] rounded-[18px] bg-white py-3 pr-4 pl-2 shadow-[0_8px_30px_rgba(0,0,0,0.12)]; }
+.notif__avatar { @apply flex size-[46px] shrink-0 items-center justify-center rounded-full bg-[#e9e9e9]; }
+.notif__avatar img { @apply size-[34px] object-contain; }
+.notif__head { @apply flex items-baseline justify-between gap-2; }
+.notif__title { @apply text-[14px] font-bold text-ink; }
+.notif__time { @apply text-[10px] font-light text-mute; }
+.notif__body { @apply mt-[2px] text-[14px] leading-[18px] font-light text-ink; }
+.notif__from { @apply mt-[6px] text-[13px] font-semibold text-ink; }

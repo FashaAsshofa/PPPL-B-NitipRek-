@@ -1,0 +1,10 @@
+/*
+| CSS KHUSUS — Timeline / beranda (pesen-jastip/timeline & tambah-jastip/timeline-baru).
+| Header, bar kategori, bottom-nav & FAB ada di CSS global; di sini hanya penataan feed.
+*/
+@reference '../app.css';
+
+.timeline-feed { @apply mt-[4px] flex flex-col gap-[10px] pb-[22px]; }
+
+/* kartu yang tinggi kosong di bawah daftar titipan (sesuai desain) */
+.post-card--tall { @apply pb-[70px]; }
