@@ -49,7 +49,7 @@
 
         <div class="mt-2 flex flex-col gap-2">
             <a href="{{ route('pesen-jastip.popup-titip-sekarang') }}" class="btn btn-primary">Titip Sekarang</a>
-            <a href="#" class="btn btn-soft">Hubungi Jastiper</a>
+            <a href="{{ url('/ui/chat/percakapan') }}" class="btn btn-soft">Hubungi Jastiper</a>
         </div>
 
         <div class="post-foot">
