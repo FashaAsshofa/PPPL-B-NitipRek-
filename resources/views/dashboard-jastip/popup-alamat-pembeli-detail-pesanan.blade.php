@@ -19,7 +19,7 @@
             </div>
 
             <div class="sheet-actions !mt-[10px] !gap-3">
-                <a href="#" class="btn btn-outline">Hubungi Pembeli</a>
+                <a href="{{ route('dashboard-jastip.chat-inside-pov-seller') }}" class="btn btn-outline">Hubungi Pembeli</a>
                 <a href="{{ route('dashboard-jastip.popup-pembayaran-detail-pesanan') }}" class="btn btn-soft-brand">Bukti Pembayaran</a>
             </div>
         </div>
