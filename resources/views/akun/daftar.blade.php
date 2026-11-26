@@ -5,14 +5,13 @@
 <main class="nr-auth">
 <div class="brand">
 <img src="{{ asset('images/brand-auth.png') }}" alt="NitipRek!"></div>
-<form onsubmit="event.preventDefault(); this.querySelector('output').textContent='Pratinjau formulir.';">
+<form action="{{ url('/ui/login') }}" method="get">
 <label for="username">Username</label>
 <input id="username" autocomplete="username" placeholder="Masukin username / akun kamu" required>
 <label for="password">Password</label>
 <input id="password" type="password" autocomplete="new-password" placeholder="Masukin Password kamu" required>
 <p style="text-align:right" class="nr-accent">Lupa Password ?</p>
-<button class="btn btn-primary"> Daftar</button>
-<output aria-live="polite"></output></form>
+<button class="btn btn-primary"> Daftar</button></form>
 <p>Sudah punya akun? <a class="nr-accent" href="{{ url('/ui/login') }}">Masuk.</a></p>
 <p style="color:#aaa">atau</p>
 <div class="social">

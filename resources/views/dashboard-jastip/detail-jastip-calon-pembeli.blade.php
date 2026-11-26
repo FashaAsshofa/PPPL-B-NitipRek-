@@ -15,7 +15,7 @@
             @include('dashboard-jastip.partials.item-jastip', ['nama' => $nama])
         @endforeach
 
-        <button type="button" class="close-jastip">Tutup Jastip</button>
+        <a href="{{ route('dashboard-jastip.dashboard-jastip') }}" class="close-jastip">Tutup Jastip</a>
     </main>
 @endsection
 

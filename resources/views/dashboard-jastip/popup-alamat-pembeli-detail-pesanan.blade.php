@@ -12,7 +12,7 @@
     <div class="overlay">
         <div class="sheet sheet-detail !px-[21px] !pb-5">
             <h2 class="sheet__title">Detail Pesanan</h2>
-            @include('components.map-view', ['class' => 'proof-map'])
+            <a href="{{ route('dashboard-jastip.peta-pembeli') }}" class="block">@include('components.map-view', ['class' => 'proof-map'])</a>
 
             <div class="order-lines">
                 @include('dashboard-jastip.partials.order-lines')

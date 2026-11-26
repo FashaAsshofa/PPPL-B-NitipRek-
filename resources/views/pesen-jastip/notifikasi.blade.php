@@ -10,7 +10,7 @@
 @endpush
 
 @section('content')
-    <div class="notif">
+    <a href="{{ route('pesen-jastip.acc') }}" class="notif">
         <div class="notif__avatar"><img src="{{ asset('images/maskot-tunggu.png') }}" alt=""></div>
         <div class="flex-1">
             <div class="notif__head">
@@ -20,5 +20,5 @@
             <p class="notif__body">Jastiper sudah mengonfirmasi pesanan kamu</p>
             <p class="notif__from">Budi Mulyadi</p>
         </div>
-    </div>
+    </a>
 @endsection

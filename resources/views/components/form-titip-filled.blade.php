@@ -30,11 +30,11 @@
     @endisset
 
     <div class="form-actions">
-        <button type="button" class="btn btn-soft">
+        <a href="{{ route('tambah-jastip.popup-galeri-foto') }}" class="btn btn-soft">
             @include('components.icon', ['name' => 'image', 'class' => 'size-[22px] text-ink'])
             Tambahkan Foto
-        </button>
-        <a href="#" class="btn btn-outline">Template Jastip</a>
+        </a>
+        <a href="{{ route('tambah-jastip.popup-template') }}" class="btn btn-outline">Template Jastip</a>
         <a href="{{ route('tambah-titip-2') }}" class="btn btn-primary">Lanjut</a>
     </div>
 </form>
