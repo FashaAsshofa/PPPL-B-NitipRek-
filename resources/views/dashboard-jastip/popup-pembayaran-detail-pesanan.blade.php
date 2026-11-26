@@ -19,8 +19,8 @@
             </div>
 
             <div class="sheet-actions !mt-[10px]">
-                <a href="#" class="btn btn-outline">Hubungi Pembeli</a>
-                <a href="#" class="btn btn-primary">Verifikasi</a>
+                <a href="{{ route('dashboard-jastip.chat-inside-pov-seller') }}" class="btn btn-outline">Hubungi Pembeli</a>
+                <a href="{{ route('dashboard-jastip.detail-jastip-pembeli') }}" class="btn btn-primary">Verifikasi</a>
             </div>
         </div>
     </div>

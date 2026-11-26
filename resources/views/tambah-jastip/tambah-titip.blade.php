@@ -11,7 +11,7 @@
     @include('components.app-bar', ['title' => 'Buat Titian', 'small' => true])
 
     @include('components.form-titip-empty', [
-        'aksi' => '<a href="#" class="btn btn-outline">Template Jastip</a><a href="'.route('tambah-titip-1').'" class="btn btn-primary">Lanjut</a>',
+        'aksi' => '<a href="'.route('tambah-jastip.popup-template').'" class="btn btn-outline">Template Jastip</a><a href="'.route('tambah-titip-1').'" class="btn btn-primary">Lanjut</a>',
     ])
 
     <div class="form-tags form-tags--outside">

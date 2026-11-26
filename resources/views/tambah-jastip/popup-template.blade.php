@@ -12,7 +12,7 @@
     <div class="overlay">
         <div class="sheet !px-[21px] !pt-[21px] !pb-[21px]">
             @foreach (['Template Sabeni', 'Penyetan Podjok', 'Keliling Keputih'] as $template)
-                <button type="button" class="template-pick">{{ $template }}</button>
+                <a href="{{ route('tambah-titip-1') }}" class="template-pick">{{ $template }}</a>
             @endforeach
         </div>
     </div>

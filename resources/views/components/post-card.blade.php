@@ -17,6 +17,7 @@
         <span class="post-head__time">30 Menit Yang lalu</span>
     </div>
 
+    <a href="{{ $href ?? route('pesen-jastip.detail-jastip') }}" class="block">
     <h2 class="post-title">{{ $title }}</h2>
 
     @isset($desc)
@@ -35,6 +36,7 @@
     @isset($photo)
         <img src="{{ asset('images/'.$photo) }}" alt="{{ $title }}" class="post-photo">
     @endisset
+    </a>
 
     <div class="post-foot">
         @include('components.icon', ['name' => 'chat', 'class' => 'size-6'])

@@ -17,8 +17,8 @@
         @include('components.summary-body')
 
         <div class="summary-card__actions">
-            <a href="#" class="btn btn-outline !text-[14px]">Edit Template</a>
-            <a href="#" class="btn btn-outline-danger !text-[14px]">Hapus Template</a>
+            <a href="{{ route('template-setting-tambah') }}" class="btn btn-outline !text-[14px]">Edit Template</a>
+            <a href="{{ route('template-setting') }}" class="btn btn-outline-danger !text-[14px]">Hapus Template</a>
         </div>
     </main>
 @endsection

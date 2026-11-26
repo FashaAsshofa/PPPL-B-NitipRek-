@@ -8,5 +8,5 @@
 @endpush
 
 @section('content')
-    @include('components.status-screen', ['maskot' => 'berhasil', 'judul' => 'Jastip berhasil<br>diposting!', 'class' => 'status-page--berhasil'])
+    @include('components.status-screen', ['maskot' => 'berhasil', 'judul' => 'Jastip berhasil<br>diposting!', 'class' => 'status-page--berhasil', 'tujuan' => route('tambah-jastip.timeline-baru')])
 @endsection

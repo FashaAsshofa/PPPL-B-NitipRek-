@@ -3,6 +3,6 @@
     <img src="{{ asset('images/maskot-'.$maskot.'.png') }}" alt="" class="status-page__mascot">
     <h1 class="status-page__title">{!! $judul !!}</h1>
     <div class="status-page__action">
-        <a href="{{ route('timeline') }}" class="btn btn-primary btn-lg">Kembali ke timeline</a>
+        <a href="{{ $tujuan ?? route('timeline') }}" class="btn btn-primary btn-lg">Kembali ke timeline</a>
     </div>
 </main>

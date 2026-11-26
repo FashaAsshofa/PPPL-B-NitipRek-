@@ -13,9 +13,9 @@
     <main class="pay-card mt-2">
         <h2 class="pay-card__title">Tambahkan QRIS</h2>
 
-        <button type="button" class="pay-qris--empty !mt-3" aria-label="Unggah QRIS">
+        <a href="{{ route('tambah-titip-2-qris') }}" class="pay-qris--empty !mt-3" aria-label="Unggah QRIS">
             <span>@include('components.icon', ['name' => 'image', 'class' => 'size-[44px]'])</span>
-        </button>
+        </a>
 
         <button type="button" class="field-row field-row--bold mt-[14px] !h-10 !text-[14px]">
             <span>Tambahkan Bank/e-Wallet</span>

@@ -10,7 +10,7 @@
                 @include('components.icon', ['name' => 'camera', 'class' => 'size-8'])
             </button>
             @foreach ($fotos as $foto)
-                <img src="{{ asset('images/'.$foto) }}" alt="" class="gallery-cell">
+                <a href="{{ route('tambah-jastip.tambah-titip-1-foto') }}" class="contents"><img src="{{ asset('images/'.$foto) }}" alt="" class="gallery-cell"></a>
             @endforeach
         </div>
     </div>
