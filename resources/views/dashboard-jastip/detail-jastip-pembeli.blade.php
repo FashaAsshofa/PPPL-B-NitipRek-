@@ -22,7 +22,7 @@
 
     <main class="flex flex-col gap-[6px] px-4 pb-[70px]">
         @foreach ($pesanan as [$nama, $jam, $status, $alamat, $baris, $total])
-            <a href="#" class="order-card">
+            <a href="{{ route('dashboard-jastip.popup-alamat-pembeli-detail-pesanan') }}" class="order-card">
                 <div class="order-card__head">
                     <h2 class="order-card__name">{{ $nama }}</h2>
                     <div class="order-card__meta">
