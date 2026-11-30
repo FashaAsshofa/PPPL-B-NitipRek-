@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -20,6 +21,7 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'username',
         'email',
         'password',
     ];
@@ -45,5 +47,36 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function postinganJastip(): HasMany
+    {
+        return $this->hasMany(PostinganJastip::class, 'user_id');
+    }
+
+    public function templateJastip(): HasMany
+    {
+        return $this->hasMany(TemplateJastip::class, 'user_id');
+    }
+
+    public function alamatPengantaran(): HasMany
+    {
+        return $this->hasMany(AlamatPengantaran::class, 'user_id');
+    }
+
+    public function pesanan(): HasMany
+    {
+        return $this->hasMany(Pesanan::class, 'user_id');
+    }
+
+    public function notifikasi(): HasMany
+    {
+        return $this->hasMany(Notifikasi::class, 'user_id');
+    }
+
+    /** Review yang diterima user ini sebagai jastiper. */
+    public function reviewDiterima(): HasMany
+    {
+        return $this->hasMany(ReviewJastiper::class, 'jastiper_id');
     }
 }
