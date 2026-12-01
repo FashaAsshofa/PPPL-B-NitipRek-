@@ -22,13 +22,22 @@ class JastipController extends Controller
     // ===== UC-05 (Aiman) =====
     public function index_timeline(): View
     {
-        // TODO: diisi lewat patch UC-05 (Aiman)
+        $daftarJastip = PostinganJastip::with(['user', 'lokasiPostinganJastip', 'itemJastip'])
+            ->latest()
+            ->get();
+
+        return view('pesen-jastip.timeline', ['daftarJastip' => $daftarJastip]);
     }
 
     // ===== UC-05 (Aiman) =====
     public function show_timeline(int $id): View
     {
-        // TODO: diisi lewat patch UC-05 (Aiman)
+        $jastip = PostinganJastip::with(['user', 'lokasiPostinganJastip', 'itemJastip'])->findOrFail($id);
+
+        return view('pesen-jastip.detail-jastip', [
+            'jastip' => $jastip,
+            'itemJastipTersedia' => $jastip->itemJastip,
+        ]);
     }
 
     // ===== UC-09 (Anggi) =====
