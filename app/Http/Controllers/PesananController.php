@@ -45,12 +45,26 @@ class PesananController extends Controller
     // ===== UC-13 (Widda) =====
     public function index(): View
     {
-        // TODO: diisi lewat patch UC-13 (Widda)
+        $daftarPesanan = Auth::user()->pesanan()
+            ->with(['postinganJastip.user', 'itemPesanan.itemJastip'])
+            ->latest('tgl_pesan')
+            ->get();
+
+        return view('pesanan.riwayat', ['daftarPesanan' => $daftarPesanan]);
     }
 
     // ===== UC-13 (Widda) =====
     public function filterPesananPerStatus(string $status): View
     {
-        // TODO: diisi lewat patch UC-13 (Widda)
+        // Tab di UI: belum, proses, selesai, batal. Nilai di database: menunggu, diproses, selesai, batal.
+        $statusDatabase = ['belum' => 'menunggu', 'proses' => 'diproses'][$status] ?? $status;
+
+        $daftarPesanan = Auth::user()->pesanan()
+            ->where('status', $statusDatabase)
+            ->with(['postinganJastip.user', 'itemPesanan.itemJastip'])
+            ->latest('tgl_pesan')
+            ->get();
+
+        return view('pesanan.riwayat', ['daftarPesanan' => $daftarPesanan, 'status' => $status]);
     }
 }

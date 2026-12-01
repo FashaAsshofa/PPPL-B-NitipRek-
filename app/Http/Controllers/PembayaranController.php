@@ -43,30 +43,75 @@ class PembayaranController extends Controller
     // ===== UC-16 (Widda) =====
     public function bukaBuktiPembayaran(int $id_pesanan): View
     {
-        // TODO: diisi lewat patch UC-16 (Widda)
+        // Hanya pesanan pada postingan milik jastiper yang sedang login.
+        $pesanan = Pesanan::with(['user', 'pembayaran.metodePembayaran'])
+            ->whereHas('postinganJastip', fn ($query) => $query->where('user_id', Auth::id()))
+            ->findOrFail($id_pesanan);
+
+        $dataBuktiPembayaran = $pesanan->pembayaran()->latest('id')->first();
+
+        return view('dashboard-jastip.popup-pembayaran-detail-pesanan', [
+            'pesanan' => $pesanan,
+            'dataBuktiPembayaran' => $dataBuktiPembayaran,
+        ]);
     }
 
     // ===== UC-16 (Widda) =====
     public function hubungiPembeli(int $id_pembeli): View
     {
-        // TODO: diisi lewat patch UC-16 (Widda)
+        $pembeli = User::findOrFail($id_pembeli);
+
+        return view('dashboard-jastip.chat-inside-pov-seller', ['pembeli' => $pembeli]);
     }
 
     // ===== UC-16 (Widda) =====
     public function verifikasiPembayaran(int $id_pesanan): View
     {
-        // TODO: diisi lewat patch UC-16 (Widda)
+        // Hanya pesanan pada postingan milik jastiper yang sedang login.
+        $pesanan = Pesanan::whereHas('postinganJastip', fn ($query) => $query->where('user_id', Auth::id()))
+            ->findOrFail($id_pesanan);
+
+        DB::transaction(function () use ($pesanan) {
+            $pesanan->pembayaran()->update(['status_verifikasi' => 'terverifikasi']);
+
+            $id_pembeli = $this->ubahStatusPesanan($pesanan->id);
+
+            $this->kirimNotifikasiKeBuyer($id_pembeli);
+        });
+
+        $jastip = $pesanan->postinganJastip;
+
+        $daftarPembeli = Pesanan::with(['user', 'itemPesanan.itemJastip'])
+            ->where('postingan_jastip_id', $jastip->id)
+            ->whereHas('pembayaran', fn ($query) => $query->where('status_verifikasi', 'terverifikasi'))
+            ->get();
+
+        return view('dashboard-jastip.detail-jastip-pembeli', [
+            'jastip' => $jastip,
+            'daftarPembeli' => $daftarPembeli,
+        ]);
     }
 
     // ===== UC-16 (Widda) =====
     private function ubahStatusPesanan(int $id_pesanan): int
     {
-        // TODO: diisi lewat patch UC-16 (Widda)
+        $pesanan = Pesanan::findOrFail($id_pesanan);
+        $pesanan->update(['status' => 'diproses']);
+
+        return $pesanan->user_id;
     }
 
     // ===== UC-16 (Widda) =====
     private function kirimNotifikasiKeBuyer(int $id_pembeli): bool
     {
-        // TODO: diisi lewat patch UC-16 (Widda)
+        Notifikasi::create([
+            'user_id' => $id_pembeli,
+            'judul' => 'Status Pesanan',
+            'pesan' => 'Pembayaran diverifikasi.',
+            'tipe' => 'status_pesanan',
+            'is_read' => false,
+        ]);
+
+        return true;
     }
 }
