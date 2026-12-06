@@ -14,30 +14,57 @@ class AuthController extends Controller
     // ===== UC-01 (Fasha) =====
     public function showRegisterForm(): View
     {
-        // TODO: diisi lewat patch UC-01 (Fasha)
+        return view('akun.daftar');
     }
 
     // ===== UC-01 (Fasha) =====
     public function register(Request $request): RedirectResponse
     {
-        // TODO: diisi lewat patch UC-01 (Fasha)
+        $dataPendaftaran = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'username' => ['required', 'string', 'max:255', 'unique:users,username'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8'],
+        ]);
+
+        // Password otomatis di-hash oleh cast 'hashed' pada Model User.
+        $akunBaru = User::create($dataPendaftaran);
+
+        Auth::login($akunBaru);
+        $request->session()->regenerate();
+
+        return redirect('/timeline');
     }
 
     // ===== UC-02 (Fasha) =====
     public function showLoginForm(): View
     {
-        // TODO: diisi lewat patch UC-02 (Fasha)
+        return view('akun.login');
     }
 
     // ===== UC-02 (Fasha) =====
     public function login(Request $request): RedirectResponse
     {
-        // TODO: diisi lewat patch UC-02 (Fasha)
+        $kredensial = $request->validate([
+            'username' => ['required', 'string'],
+            'password' => ['required', 'string'],
+        ]);
+
+        $dataAkun = $this->firstWhere('username', $kredensial['username']);
+
+        if ($dataAkun === null || ! Hash::check($kredensial['password'], $dataAkun->password)) {
+            return back()->withInput($request->only('username'));
+        }
+
+        Auth::login($dataAkun);
+        $request->session()->regenerate();
+
+        return redirect('/timeline');
     }
 
     // ===== UC-02 (Fasha) =====
     private function firstWhere(string $username, string $kredensial_username): ?User
     {
-        // TODO: diisi lewat patch UC-02 (Fasha)
+        return User::where($username, $kredensial_username)->first();
     }
 }

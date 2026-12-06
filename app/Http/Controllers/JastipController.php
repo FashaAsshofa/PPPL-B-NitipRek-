@@ -16,7 +16,11 @@ class JastipController extends Controller
     // ===== UC-04 (Fasha) =====
     public function index(): View
     {
-        // TODO: diisi lewat patch UC-04 (Fasha)
+        $daftarJastip = PostinganJastip::with(['user', 'lokasiPostinganJastip', 'itemJastip'])
+            ->latest()
+            ->get();
+
+        return view('pesen-jastip.timeline', ['daftarJastip' => $daftarJastip]);
     }
 
     // ===== UC-05 (Aiman) =====
