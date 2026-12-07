@@ -13,5 +13,17 @@ use Illuminate\Support\Facades\Route;
 // Route Anggi: UC-09 sampai UC-12.
 
 Route::middleware('auth')->group(function () {
-    // (route UC-09 sampai UC-12 ditambahkan di sini)
+    // UC-09
+    Route::get('/dashboard/jastip', [JastipController::class, 'getJastipSaya'])->name('dashboard.jastip');
+
+    // UC-10
+    Route::get('/pesanan/{id_pesanan}/progres', [PesananController::class, 'getStatusProgress'])->whereNumber('id_pesanan')->name('pesanan.progres');
+    Route::get('/rating/popup', [RatingController::class, 'tampilPopupRating'])->name('rating.popup');
+    Route::post('/pesanan/{id_pesanan}/rating', [RatingController::class, 'simpanRating'])->whereNumber('id_pesanan')->name('rating.store');
+
+    // UC-11
+    Route::get('/dashboard/jastip/{id_jastip}/calon-pembeli', [PesananController::class, 'getCalonPembeli'])->whereNumber('id_jastip')->name('dashboard.calon-pembeli');
+
+    // UC-12
+    Route::get('/dashboard/jastip/{id_jastip}/detail', [JastipController::class, 'getDetailJastip'])->whereNumber('id_jastip')->name('dashboard.detail');
 });

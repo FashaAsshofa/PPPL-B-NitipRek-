@@ -34,13 +34,26 @@ class JastipController extends Controller
     // ===== UC-09 (Anggi) =====
     public function getJastipSaya(): View
     {
-        // TODO: diisi lewat patch UC-09 (Anggi)
+        $daftarJastip = Auth::user()->postinganJastip()
+            ->with('lokasiPostinganJastip')
+            ->latest()
+            ->get();
+
+        return view('dashboard-jastip.dashboard-jastip', ['daftarJastip' => $daftarJastip]);
     }
 
     // ===== UC-12 (Anggi) =====
     public function getDetailJastip(int $id_jastip): View
     {
-        // TODO: diisi lewat patch UC-12 (Anggi)
+        // Hanya jastip milik pengguna yang sedang login.
+        $jastip = Auth::user()->postinganJastip()
+            ->with(['user', 'lokasiPostinganJastip', 'itemJastip'])
+            ->findOrFail($id_jastip);
+
+        return view('dashboard-jastip.detail-jastip', [
+            'jastip' => $jastip,
+            'daftarItem' => $jastip->itemJastip,
+        ]);
     }
 
     // ===== UC-15 (Widda) =====

@@ -33,13 +33,29 @@ class PesananController extends Controller
     // ===== UC-10 (Anggi) =====
     public function getStatusProgress(int $id_pesanan): View
     {
-        // TODO: diisi lewat patch UC-10 (Anggi)
+        // Hanya pesanan milik pembeli yang sedang login.
+        $pesanan = Auth::user()->pesanan()
+            ->with(['postinganJastip.user', 'itemPesanan.itemJastip', 'alamatPengantaran', 'reviewJastiper'])
+            ->findOrFail($id_pesanan);
+
+        return view('pesanan.progres', ['pesanan' => $pesanan]);
     }
 
     // ===== UC-11 (Anggi) =====
     public function getCalonPembeli(int $id_jastip): View
     {
-        // TODO: diisi lewat patch UC-11 (Anggi)
+        // Hanya jastip milik pengguna yang sedang login.
+        $jastip = Auth::user()->postinganJastip()->findOrFail($id_jastip);
+
+        $daftarPesanan = $jastip->pesanan()
+            ->with(['user', 'pembayaran', 'itemPesanan.itemJastip'])
+            ->latest()
+            ->get();
+
+        return view('dashboard-jastip.detail-jastip-calon-pembeli', [
+            'jastip' => $jastip,
+            'daftarPesanan' => $daftarPesanan,
+        ]);
     }
 
     // ===== UC-13 (Widda) =====
