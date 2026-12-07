@@ -15,42 +15,125 @@ class PesananController extends Controller
     // ===== UC-06 (Aiman) =====
     public function show_kustomisasi(int $id): View
     {
-        // TODO: diisi lewat patch UC-06 (Aiman)
+        $jastip = PostinganJastip::with('itemJastip')->findOrFail($id);
+
+        return view('pesen-jastip.popup-titip-sekarang', [
+            'jastip' => $jastip,
+            'itemJastipTersedia' => $jastip->itemJastip,
+        ]);
     }
 
     // ===== UC-06 (Aiman) =====
     public function store_pesanan(Request $request): RedirectResponse
     {
-        // TODO: diisi lewat patch UC-06 (Aiman)
+        if (! $this->validasiPesanan($request)) {
+            return back()->withInput();
+        }
+
+        $user = $request->user();
+        $postingan = PostinganJastip::findOrFail($request->input('postingan_jastip_id'));
+
+        // Alamat pengantaran: alamat terbaru milik pembeli (data yang sudah ada di alamat_pengantaran).
+        $alamat = $user->alamatPengantaran()->latest('id')->firstOrFail();
+
+        $pesanan = DB::transaction(function () use ($request, $user, $postingan, $alamat) {
+            $total = (float) $postingan->biaya_jasa;
+            $baris = [];
+
+            foreach ($request->input('items') as $input) {
+                // Item harus milik postingan yang dipesan.
+                $item = $postingan->itemJastip()->findOrFail($input['item_jastip_id']);
+                $jumlah = (int) $input['jumlah'];
+                $subtotal = (float) $item->harga * $jumlah;
+                $total += $subtotal;
+
+                $baris[] = [
+                    'item_jastip_id' => $item->id,
+                    'jumlah' => $jumlah,
+                    'catatan' => $input['catatan'] ?? null,
+                    'subtotal' => $subtotal,
+                ];
+            }
+
+            $pesanan = $user->pesanan()->create([
+                'postingan_jastip_id' => $postingan->id,
+                'alamat_pengantaran_id' => $alamat->id,
+                'status' => 'menunggu',
+                'total_bayar' => $total,
+                'tgl_pesan' => now(),
+            ]);
+
+            $pesanan->itemPesanan()->createMany($baris);
+
+            return $pesanan;
+        });
+
+        return redirect()->route('pembayaran.show', $pesanan->id);
     }
 
     // ===== UC-06 (Aiman) =====
     private function validasiPesanan(Request $request): bool
     {
-        // TODO: diisi lewat patch UC-06 (Aiman)
+        return Validator::make($request->all(), [
+            'postingan_jastip_id' => ['required', 'integer', 'exists:postingan_jastip,id'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.item_jastip_id' => ['required', 'integer', 'exists:item_jastip,id'],
+            'items.*.jumlah' => ['required', 'integer', 'min:1'],
+            'items.*.catatan' => ['nullable', 'string', 'max:255'],
+        ])->passes();
     }
 
     // ===== UC-10 (Anggi) =====
     public function getStatusProgress(int $id_pesanan): View
     {
-        // TODO: diisi lewat patch UC-10 (Anggi)
+        // Hanya pesanan milik pembeli yang sedang login.
+        $pesanan = Auth::user()->pesanan()
+            ->with(['postinganJastip.user', 'itemPesanan.itemJastip', 'alamatPengantaran', 'reviewJastiper'])
+            ->findOrFail($id_pesanan);
+
+        return view('pesanan.progres', ['pesanan' => $pesanan]);
     }
 
     // ===== UC-11 (Anggi) =====
     public function getCalonPembeli(int $id_jastip): View
     {
-        // TODO: diisi lewat patch UC-11 (Anggi)
+        // Hanya jastip milik pengguna yang sedang login.
+        $jastip = Auth::user()->postinganJastip()->findOrFail($id_jastip);
+
+        $daftarPesanan = $jastip->pesanan()
+            ->with(['user', 'pembayaran', 'itemPesanan.itemJastip'])
+            ->latest()
+            ->get();
+
+        return view('dashboard-jastip.detail-jastip-calon-pembeli', [
+            'jastip' => $jastip,
+            'daftarPesanan' => $daftarPesanan,
+        ]);
     }
 
     // ===== UC-13 (Widda) =====
     public function index(): View
     {
-        // TODO: diisi lewat patch UC-13 (Widda)
+        $daftarPesanan = Auth::user()->pesanan()
+            ->with(['postinganJastip.user', 'itemPesanan.itemJastip'])
+            ->latest('tgl_pesan')
+            ->get();
+
+        return view('pesanan.riwayat', ['daftarPesanan' => $daftarPesanan]);
     }
 
     // ===== UC-13 (Widda) =====
     public function filterPesananPerStatus(string $status): View
     {
-        // TODO: diisi lewat patch UC-13 (Widda)
+        // Tab di UI: belum, proses, selesai, batal. Nilai di database: menunggu, diproses, selesai, batal.
+        $statusDatabase = ['belum' => 'menunggu', 'proses' => 'diproses'][$status] ?? $status;
+
+        $daftarPesanan = Auth::user()->pesanan()
+            ->where('status', $statusDatabase)
+            ->with(['postinganJastip.user', 'itemPesanan.itemJastip'])
+            ->latest('tgl_pesan')
+            ->get();
+
+        return view('pesanan.riwayat', ['daftarPesanan' => $daftarPesanan, 'status' => $status]);
     }
 }

@@ -13,5 +13,20 @@ use Illuminate\Support\Facades\Route;
 // Route Aiman: UC-05 sampai UC-08.
 
 Route::middleware('auth')->group(function () {
-    // (route UC-05 sampai UC-08 ditambahkan di sini)
+    // UC-05
+    Route::get('/jastip', [JastipController::class, 'index_timeline'])->name('jastip.index');
+    Route::get('/jastip/{id}', [JastipController::class, 'show_timeline'])->whereNumber('id')->name('jastip.show');
+
+    // UC-06
+    Route::get('/jastip/{id}/kustomisasi', [PesananController::class, 'show_kustomisasi'])->whereNumber('id')->name('pesanan.kustomisasi');
+    Route::post('/pesanan', [PesananController::class, 'store_pesanan'])->name('pesanan.store');
+
+    // UC-07
+    Route::get('/pesanan/{id}/pembayaran', [PembayaranController::class, 'show_detail_pembayaran'])->whereNumber('id')->name('pembayaran.show');
+    Route::get('/pesanan/{id}/bukti', [PembayaranController::class, 'show_pilih_foto'])->whereNumber('id')->name('pembayaran.bukti');
+    Route::post('/pesanan/{id}/pembayaran', [PembayaranController::class, 'store_pembayaran'])->whereNumber('id')->name('pembayaran.store');
+
+    // UC-08
+    Route::get('/dashboard/jastip/{id}/pembeli', [DashboardJastipController::class, 'index_pembeli'])->whereNumber('id')->name('dashboard.pembeli');
+    Route::get('/dashboard/pesanan/{id}/alamat', [DashboardJastipController::class, 'show_alamat'])->whereNumber('id')->name('dashboard.alamat');
 });
