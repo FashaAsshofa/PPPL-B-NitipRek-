@@ -37,6 +37,6 @@ class ProfileController extends Controller
 
         $user->update($dataPerubahan);
 
-        return redirect()->route('profil.edit');
+        return redirect()->route('profil.edit')->with('status', 'Perubahan akun tersimpan.');
     }
 }

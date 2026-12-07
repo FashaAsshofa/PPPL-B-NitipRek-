@@ -26,11 +26,7 @@ class JastipController extends Controller
     // ===== UC-05 (Aiman) =====
     public function index_timeline(): View
     {
-        $daftarJastip = PostinganJastip::with(['user', 'lokasiPostinganJastip', 'itemJastip'])
-            ->latest()
-            ->get();
-
-        return view('pesen-jastip.timeline', ['daftarJastip' => $daftarJastip]);
+        return $this->index();
     }
 
     // ===== UC-05 (Aiman) =====
