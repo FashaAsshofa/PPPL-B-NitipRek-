@@ -12,18 +12,38 @@ class DashboardJastipController extends Controller
     // ===== UC-08 (Aiman) =====
     public function index_pembeli(int $id): View
     {
-        // TODO: diisi lewat patch UC-08 (Aiman)
+        // Hanya jastip milik pengguna yang sedang login.
+        $jastip = Auth::user()->postinganJastip()->findOrFail($id);
+
+        $daftarPembeli = $this->getTerverifikasiByPostingan($jastip->id);
+
+        return view('dashboard-jastip.detail-jastip-pembeli', [
+            'jastip' => $jastip,
+            'daftarPembeli' => $daftarPembeli,
+        ]);
     }
 
     // ===== UC-08 (Aiman) =====
     public function show_alamat(int $id): View
     {
-        // TODO: diisi lewat patch UC-08 (Aiman)
+        // Hanya pesanan pada postingan milik jastiper yang sedang login.
+        $pesanan = Pesanan::with(['user', 'alamatPengantaran', 'itemPesanan.itemJastip'])
+            ->whereHas('postinganJastip', fn ($query) => $query->where('user_id', Auth::id()))
+            ->findOrFail($id);
+
+        return view('dashboard-jastip.popup-alamat-pembeli-detail-pesanan', [
+            'pesanan' => $pesanan,
+            'alamatPengantaran' => $pesanan->alamatPengantaran,
+            'itemPesanan' => $pesanan->itemPesanan,
+        ]);
     }
 
     // ===== UC-08 (Aiman) =====
     private function getTerverifikasiByPostingan(int $id_jastip): Collection
     {
-        // TODO: diisi lewat patch UC-08 (Aiman)
+        return Pesanan::with(['user', 'itemPesanan.itemJastip'])
+            ->where('postingan_jastip_id', $id_jastip)
+            ->whereHas('pembayaran', fn ($query) => $query->where('status_verifikasi', 'terverifikasi'))
+            ->get();
     }
 }

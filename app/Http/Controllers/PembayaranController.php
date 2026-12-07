@@ -19,25 +19,65 @@ class PembayaranController extends Controller
     // ===== UC-07 (Aiman) =====
     public function show_detail_pembayaran(int $id): View
     {
-        // TODO: diisi lewat patch UC-07 (Aiman)
+        // Hanya pesanan milik pembeli yang sedang login.
+        $pesanan = Auth::user()->pesanan()->with('postinganJastip.metodePembayaran')->findOrFail($id);
+
+        return view('pesen-jastip.bayar-jastip', [
+            'pesanan' => $pesanan,
+            'daftarMetodePembayaran' => $pesanan->postinganJastip->metodePembayaran,
+            'totalBayar' => $pesanan->total_bayar,
+        ]);
     }
 
     // ===== UC-07 (Aiman) =====
     public function show_pilih_foto(int $id): View
     {
-        // TODO: diisi lewat patch UC-07 (Aiman)
+        $pesanan = Auth::user()->pesanan()->findOrFail($id);
+
+        return view('pesen-jastip.popup-bukti-pembayaran', ['pesanan' => $pesanan]);
     }
 
     // ===== UC-07 (Aiman) =====
     public function store_pembayaran(Request $request, int $id): RedirectResponse
     {
-        // TODO: diisi lewat patch UC-07 (Aiman)
+        $pesanan = $request->user()->pesanan()->with('postinganJastip')->findOrFail($id);
+
+        $foto = $request->file('bukti_bayar');
+
+        if (! $this->validasiFoto($foto)) {
+            return back();
+        }
+
+        $bukti_bayar = $foto->store('bukti-bayar', 'public');
+
+        // Metode bayar: dari input form bila ada, jika tidak memakai metode pertama milik postingan.
+        $metodePembayaran = $request->filled('metode_pembayaran_id')
+            ? $pesanan->postinganJastip->metodePembayaran()->findOrFail($request->input('metode_pembayaran_id'))
+            : $pesanan->postinganJastip->metodePembayaran()->firstOrFail();
+
+        Pembayaran::create([
+            'pesanan_id' => $pesanan->id,
+            'metode_pembayaran_id' => $metodePembayaran->id,
+            'nominal' => $pesanan->total_bayar,
+            'bukti_bayar' => $bukti_bayar,
+            'status_verifikasi' => 'menunggu',
+            'tgl_bayar' => now(),
+        ]);
+
+        return redirect()->route('pesen-jastip.tunggu');
     }
 
     // ===== UC-07 (Aiman) =====
     private function validasiFoto(?UploadedFile $file): bool
     {
-        // TODO: diisi lewat patch UC-07 (Aiman)
+        if ($file === null) {
+            return false;
+        }
+
+        return Validator::make(
+            ['foto' => $file],
+            ['foto' => ['file', 'image', 'mimes:jpg,jpeg,png', 'max:2048']]
+        )->passes();
     }
 
     // ===== UC-16 (Widda) =====
