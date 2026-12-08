@@ -45,7 +45,7 @@ class PembayaranController extends Controller
         $foto = $request->file('bukti_bayar');
 
         if (! $this->validasiFoto($foto)) {
-            return back();
+            return back()->with('error', 'Bukti harus berupa foto JPG/PNG, maksimal 2 MB.');
         }
 
         $bukti_bayar = $foto->store('bukti-bayar', 'public');
@@ -105,7 +105,7 @@ class PembayaranController extends Controller
     }
 
     // ===== UC-16 (Widda) =====
-    public function verifikasiPembayaran(int $id_pesanan): View
+    public function verifikasiPembayaran(int $id_pesanan): RedirectResponse
     {
         // Hanya pesanan pada postingan milik jastiper yang sedang login.
         $pesanan = Pesanan::whereHas('postinganJastip', fn ($query) => $query->where('user_id', Auth::id()))
@@ -119,17 +119,9 @@ class PembayaranController extends Controller
             $this->kirimNotifikasiKeBuyer($id_pembeli);
         });
 
-        $jastip = $pesanan->postinganJastip;
-
-        $daftarPembeli = Pesanan::with(['user', 'itemPesanan.itemJastip'])
-            ->where('postingan_jastip_id', $jastip->id)
-            ->whereHas('pembayaran', fn ($query) => $query->where('status_verifikasi', 'terverifikasi'))
-            ->get();
-
-        return view('dashboard-jastip.detail-jastip-pembeli', [
-            'jastip' => $jastip,
-            'daftarPembeli' => $daftarPembeli,
-        ]);
+        return redirect()
+            ->route('dashboard.calon-pembeli', $pesanan->postingan_jastip_id)
+            ->with('ok', 'Pembayaran diverifikasi.');
     }
 
     // ===== UC-16 (Widda) =====
