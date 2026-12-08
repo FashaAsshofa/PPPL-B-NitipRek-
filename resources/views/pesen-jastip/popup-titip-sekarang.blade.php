@@ -4,6 +4,7 @@
 @section('title', 'Titip Sekarang')
 @section('hide_status_bar', true)
 @section('screen_class', '!bg-transparent')
+@section('statis', true)
 
 @push('page-css')
     @vite(['resources/css/pages/popup.css'])
@@ -32,6 +33,7 @@
     @endphp
 
     <div class="overlay">
+        @include('components.pesan')
         @if ($adaData)
             <form class="sheet !pt-4" action="{{ route('pesanan.store') }}" method="post" id="form-titip">
                 @csrf
@@ -60,7 +62,12 @@
 
             <div class="order-address">
                 @include('components.icon', ['name' => 'pin', 'class' => 'size-4 text-brand'])
-                <span>{{ $teksAlamat }}</span>
+                @if ($adaData)
+                    {{-- Bisa diisi langsung: pembeli baru belum punya alamat tersimpan. --}}
+                    <input name="alamat" class="w-full bg-transparent" placeholder="Alamat pengantaran" value="{{ old('alamat', $alamat?->detail_alamat) }}" required>
+                @else
+                    <span>{{ $teksAlamat }}</span>
+                @endif
             </div>
 
             <div class="order-ongkir"><span>Harga Ongkir</span><span>{{ $ongkir }}</span></div>

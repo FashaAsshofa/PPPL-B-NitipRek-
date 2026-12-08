@@ -4,14 +4,14 @@
 @section('content')
 <header class="nr-hero">
 @include('components.status-bar')<div class="pb-5">
-<img class="mx-auto w-32 rounded-full" src="{{ asset('images/avatar-fasha.png') }}" alt="">
-<h2 class="text-2xl font-bold">M. Fasha Asshofa</h2>
-<small>⭐ 4.5</small></div></header>
-<a class="nr-panel nr-row" href="{{ url('dashboard-jastip/dashboard-jastip') }}">
+@include('components.icon', ['name' => 'user', 'class' => 'mx-auto size-24'])
+<h2 class="text-2xl font-bold">{{ auth()->user()->name }}</h2>
+@if ($rating = auth()->user()->reviewDiterima()->avg('rating'))<small>⭐ {{ number_format($rating, 1) }}</small>@endif</div></header>
+<a class="nr-panel nr-row" href="{{ route('dashboard.jastip') }}">
 <strong>Dashboard Jastip</strong> ›</a>
-<a class="nr-panel nr-row" href="{{ url('dashboard-jastip/template-setting') }}">
+<a class="nr-panel nr-row" href="{{ route('template.index') }}">
 <strong>Template jastip</strong> ›</a>
-<a class="nr-panel nr-row" href="{{ url('ui/akun') }}">
+<a class="nr-panel nr-row" href="{{ route('profil.edit') }}">
 <strong>Akun</strong> ›</a>
 <a class="nr-panel nr-row" href="{{ url('ui/disimpan') }}">
 <strong>Disimpan</strong> ›</a>

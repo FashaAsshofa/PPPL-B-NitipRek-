@@ -8,12 +8,20 @@
 @endpush
 
 @section('content')
-    @include('components.app-bar', ['title' => 'Dashboard Jastip'])
+    @include('components.app-bar', ['title' => 'Dashboard Jastip', 'back' => route('dashboard.jastip')])
 
     <main class="summary-card">
-        <h2 class="summary-card__title">Keliling Keputih</h2>
-        <p class="summary-card__desc">Jalan2 keliling keputih sambil buka jastip</p>
-        @include('components.summary-body')
+        <h2 class="summary-card__title">{{ $jastip->judul }}</h2>
+        <p class="summary-card__desc">{{ $jastip->deskripsi }}</p>
+        @if ($jastip->foto)
+            <img src="{{ asset('storage/'.$jastip->foto) }}" alt="{{ $jastip->judul }}" class="summary-card__photo">
+        @endif
+        @include('components.ringkasan', [
+            'menu' => $daftarItem,
+            'ongkir' => $jastip->biaya_jasa,
+            'batas' => $jastip->deadline->locale('id')->translatedFormat('d M, H.i'),
+            'lokasi' => $jastip->lokasiPostinganJastip->pluck('nama_lokasi'),
+        ])
     </main>
 @endsection
 

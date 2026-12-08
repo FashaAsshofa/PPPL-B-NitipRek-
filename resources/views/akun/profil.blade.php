@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Akun')
+@section('statis', true)
 @section('content')
 @include('components.app-bar', ['title' => 'Akun'])
 <main class="nr-account">

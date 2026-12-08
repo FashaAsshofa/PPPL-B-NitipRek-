@@ -83,6 +83,8 @@
         <div class="mt-2 flex flex-col gap-2">
             @if (! $adaData)
                 <a href="{{ route('pesen-jastip.popup-titip-sekarang') }}" class="btn btn-primary">Titip Sekarang</a>
+            @elseif ($jastip->user_id === auth()->id())
+                <a href="{{ route('dashboard.calon-pembeli', $jastip->id) }}" class="btn btn-primary">Kelola di Dashboard Jastip</a>
             @elseif ($masihBuka)
                 <a href="{{ route('pesanan.kustomisasi', $jastip->id) }}" class="btn btn-primary">Titip Sekarang</a>
             @else

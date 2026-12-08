@@ -9,6 +9,7 @@
 
 @section('content')
     @include('components.app-bar', ['title' => 'Pembayaran'])
+    @include('components.pesan')
 
     @php
         // Dari PembayaranController@show_detail_pembayaran ($pesanan, $daftarMetodePembayaran, $totalBayar).
@@ -34,7 +35,7 @@
     <main class="pay-card">
         @if ($gambarQris)
             <h2 class="pay-card__title">QRIS Seller</h2>
-            <div class="pay-qris"><img src="{{ $gambarQris }}" alt="QRIS Pribadi"></div>
+            <div class="pay-qris"><img src="{{ $gambarQris }}" alt="QRIS Pribadi" @if ($adaData && $qris?->gambar_qris) class="!static !h-full !w-full object-contain" @endif></div>
         @endif
 
         <div class="pay-accounts">

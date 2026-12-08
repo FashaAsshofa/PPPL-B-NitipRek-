@@ -8,14 +8,35 @@
 @endpush
 
 @section('content')
-    @include('components.app-bar', ['title' => 'Dashboard Jastip'])
+    @include('components.app-bar', ['title' => 'Dashboard Jastip', 'back' => route('dashboard.jastip')])
+    @include('components.pesan')
 
     <main class="flex flex-col gap-[6px] px-4">
-        @foreach (['Joko Santoso', 'Siti Aminah', 'Andi Prasetyo', 'Rina Kusuma', 'Budi Hartono', 'Dewi Lestari', 'Agus Setiawan'] as $nama)
-            @include('dashboard-jastip.partials.item-jastip', ['nama' => $nama])
-        @endforeach
+        @forelse ($daftarPesanan as $pesanan)
+            <div class="buyer-row">
+                <span class="buyer-row__name">{{ $pesanan->user->name }}</span>
+                <div class="buyer-row__actions">
+                    @if ($pesanan->pembayaran->contains('status_verifikasi', 'menunggu'))
+                        <a href="{{ route('pembayaran.buka', $pesanan->id) }}" class="btn btn-outline">Bukti Pembayaran</a>
+                        <form method="post" action="{{ route('pembayaran.verifikasi', $pesanan->id) }}">
+                            @csrf
+                            <button class="btn btn-primary">Verifikasi</button>
+                        </form>
+                    @else
+                        <span class="pr-2 text-[11px] text-mute">Belum bayar</span>
+                    @endif
+                </div>
+            </div>
+        @empty
+            <p class="p-4 text-center text-[13px] text-mute">Belum ada calon pembeli.</p>
+        @endforelse
 
-        <a href="{{ route('dashboard-jastip.dashboard-jastip') }}" class="close-jastip">Tutup Jastip</a>
+        @if ($jastip->masihBuka())
+            <form method="post" action="{{ route('jastip.tutup', $jastip->id) }}">
+                @csrf
+                <button class="close-jastip w-full">Tutup Jastip</button>
+            </form>
+        @endif
     </main>
 @endsection
 
