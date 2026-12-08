@@ -5,17 +5,28 @@
 @section('hide_status_bar', true)
 
 @push('page-css')
-    @vite(['resources/css/pages/popup.css'])
+@vite(['resources/css/pages/popup.css'])
 @endpush
 
 @section('content')
-    @include('components.gallery-sheet', ['fotos' => ['qris-pribadi.png', 'mie-ayam.png', 'martabak.png', 'bebek.png', 'nasi-goreng.png']])
+<div class="overlay">
+    <form class="sheet !pt-4" method="POST" action="{{ route('pembayaran.store', $pesanan->id) }}" enctype="multipart/form-data">
+        @csrf
 
-    <script>
-        // Pratinjau: memilih foto bukti mengarah ke halaman tunggu.
-        document.querySelectorAll('.gallery-cell:not(.gallery-cell--camera)').forEach(function (foto) {
-            foto.style.cursor = 'pointer';
-            foto.addEventListener('click', function () { window.location.href = "{{ route('pesen-jastip.tunggu') }}"; });
-        });
-    </script>
+        @if (session('error') || $errors->any())
+            <div style="color:#c0392b;font-size:13px;margin-bottom:8px">
+                {{ session('error') ?? $errors->first() }}
+            </div>
+        @endif
+
+        <h2 style="font-weight:700;margin-bottom:8px">Upload bukti pembayaran</h2>
+        <p style="font-size:14px;margin-bottom:12px">
+            Total: Rp. {{ number_format($pesanan->total_bayar, 0, ',', '.') }}
+        </p>
+
+        <input type="file" name="bukti_bayar" accept="image/png,image/jpeg" required style="margin-bottom:16px">
+
+        <button type="submit" class="btn btn-primary btn-lg">Kirim bukti pembayaran</button>
+    </form>
+</div>
 @endsection
