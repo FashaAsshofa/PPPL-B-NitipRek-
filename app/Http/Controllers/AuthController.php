@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -21,11 +21,12 @@ class AuthController extends Controller
     public function register(Request $request): RedirectResponse
     {
         $dataPendaftaran = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:255', 'unique:users,username'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
         ]);
+
+        $dataPendaftaran['name'] = $dataPendaftaran['username'];
 
         // Password otomatis di-hash oleh cast 'hashed' pada Model User.
         $akunBaru = User::create($dataPendaftaran);
@@ -33,7 +34,7 @@ class AuthController extends Controller
         Auth::login($akunBaru);
         $request->session()->regenerate();
 
-        return redirect('/timeline');
+        return redirect()->route('timeline.index');
     }
 
     // ===== UC-02 (Fasha) =====
@@ -50,21 +51,14 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $dataAkun = $this->firstWhere('username', $kredensial['username']);
-
-        if ($dataAkun === null || ! Hash::check($kredensial['password'], $dataAkun->password)) {
-            return back()->withErrors(['username' => 'Username atau password salah.'])->withInput($request->only('username'));
+        if (! Auth::attempt($kredensial)) {
+            throw ValidationException::withMessages([
+                'username' => 'Username atau password salah.',
+            ]);
         }
 
-        Auth::login($dataAkun);
         $request->session()->regenerate();
 
-        return redirect('/timeline');
-    }
-
-    // ===== UC-02 (Fasha) =====
-    private function firstWhere(string $username, string $kredensial_username): ?User
-    {
-        return User::where($username, $kredensial_username)->first();
+        return redirect()->intended(route('timeline.index'));
     }
 }

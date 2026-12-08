@@ -5,18 +5,24 @@
         'desc' => '...', 'photo' => 'ayam-bakar.png',
         'items' => [['Ayam Goreng', 'Rp. 15.000']],  // opsional: daftar "Titipan tersedia"
         'badge' => ['1 jam lagi', 'warn'],           // [teks, ok|warn|danger]
-        'rating' => '4,5', 'time' => '30 Menit Yang lalu',   // opsional
-        'href' => '/jastip/1',                       // opsional: link ke detail
     ])
 --}}
 <article class="post-card {{ $class ?? '' }}">
     <div class="post-head">
-        <img src="{{ asset('images/'.($avatar ?? 'avatar-budi.png')) }}" alt="" class="avatar">
+        @if ($preview ?? true)
+            <img src="{{ asset('images/'.($avatar ?? 'avatar-budi.png')) }}" alt="" class="avatar">
+        @else
+            @include('components.icon', ['name' => 'user', 'class' => 'size-7'])
+        @endif
         <span class="post-head__name">{{ $name ?? 'Budi Mulyadi' }}</span>
-        <span class="post-head__rate">
-            @include('components.icon', ['name' => 'star', 'class' => 'size-[14px] text-brand']){{ $rating ?? '4,5' }}
-        </span>
-        <span class="post-head__time">{{ $time ?? '30 Menit Yang lalu' }}</span>
+        @if ($preview ?? true)
+            <span class="post-head__rate">
+                @include('components.icon', ['name' => 'star', 'class' => 'size-[14px] text-brand'])4,5
+            </span>
+            <span class="post-head__time">30 Menit Yang lalu</span>
+        @elseif (isset($createdAt))
+            <span class="post-head__time">{{ $createdAt }}</span>
+        @endif
     </div>
 
     <a href="{{ $href ?? route('pesen-jastip.detail-jastip') }}" class="block">
@@ -25,6 +31,9 @@
     @isset($desc)
         <p class="post-desc">{{ $desc }}</p>
     @endisset
+    @if (! empty($locations))
+        <p class="post-desc">{{ $locations }}</p>
+    @endif
 
     @isset($items)
         <h3 class="post-items-label">Titipan tersedia</h3>
@@ -44,7 +53,7 @@
         @include('components.icon', ['name' => 'chat', 'class' => 'size-6'])
         @include('components.icon', ['name' => 'bookmark', 'class' => 'size-6'])
         @include('components.icon', ['name' => 'share', 'class' => 'size-6'])
-        <span class="post-foot__note">Jastip akan ditutup</span>
+        <span class="post-foot__note">{{ ($preview ?? true) ? 'Jastip akan ditutup' : $deadlineLabel }}</span>
         <span class="badge badge-{{ $badge[1] }}">{{ $badge[0] }}</span>
     </div>
 </article>

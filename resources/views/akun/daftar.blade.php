@@ -5,14 +5,19 @@
 <main class="nr-auth">
 <div class="brand">
 <img src="{{ asset('images/brand-auth.png') }}" alt="NitipRek!"></div>
-<form action="{{ url('/ui/login') }}" method="get">
+<form action="{{ route('register.store') }}" method="post">
+@csrf
 <label for="username">Username</label>
-<input id="username" autocomplete="username" placeholder="Masukin username / akun kamu" required>
+<input id="username" name="username" value="{{ old('username') }}" autocomplete="username" placeholder="Masukin username / akun kamu" maxlength="255" required>
+@error('username') <p class="text-red-600" role="alert">{{ $message }}</p> @enderror
+<label for="email">Email</label>
+<input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" maxlength="255" required>
+@error('email') <p class="text-red-600" role="alert">{{ $message }}</p> @enderror
 <label for="password">Password</label>
-<input id="password" type="password" autocomplete="new-password" placeholder="Masukin Password kamu" required>
-<p style="text-align:right" class="nr-accent">Lupa Password ?</p>
+<input id="password" name="password" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" minlength="8" required>
+@error('password') <p class="text-red-600" role="alert">{{ $message }}</p> @enderror
 <button class="btn btn-primary"> Daftar</button></form>
-<p>Sudah punya akun? <a class="nr-accent" href="{{ url('/ui/login') }}">Masuk.</a></p>
+<p>Sudah punya akun? <a class="nr-accent" href="{{ route('login') }}">Masuk.</a></p>
 <p style="color:#aaa">atau</p>
 <div class="social">
 <img src="{{ asset('images/google-auth.png') }}" alt="">Masuk dengan Google</div>
