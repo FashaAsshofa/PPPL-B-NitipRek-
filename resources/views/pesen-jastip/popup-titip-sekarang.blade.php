@@ -3,10 +3,9 @@
 
 @section('title', 'Titip Sekarang')
 @section('hide_status_bar', true)
-@section('screen_class', '!bg-transparent')
 
 @push('page-css')
-    @vite(['resources/css/pages/popup.css'])
+    @vite(['resources/css/pages/popup.css', 'resources/css/pages/detail-jastip.css'])
 @endpush
 
 @section('content')
@@ -31,7 +30,10 @@
         }
     @endphp
 
-    <div class="overlay">
+    {{-- Halaman Detail Jastip tetap tampil di belakang popup. --}}
+    @include('pesen-jastip.partials.detail-jastip')
+
+    <div class="overlay overlay--atas">
         @if ($adaData)
             <form class="sheet !pt-4" action="{{ route('pesanan.store') }}" method="post" id="form-titip">
                 @csrf

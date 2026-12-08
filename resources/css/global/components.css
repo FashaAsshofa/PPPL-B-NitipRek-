@@ -87,6 +87,8 @@
 
     /* ---------- Bottom sheet / popup ---------- */
     .overlay { @apply flex min-h-dvh w-full flex-col justify-end bg-black/50; }
+    /* Popup yang menumpuk di atas halaman di belakangnya (bukan halaman sendiri). */
+    .overlay--atas { @apply fixed inset-y-0 left-1/2 z-10 min-h-0 w-full max-w-[360px] -translate-x-1/2 overflow-y-auto; }
     .sheet { @apply mx-auto w-full max-w-[360px] rounded-t-[24px] bg-white px-4 pt-[19px] pb-4; }
     .sheet__title { @apply mb-3 text-[15px] font-semibold text-ink; }
 
