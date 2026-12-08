@@ -6,42 +6,108 @@
 
 /* Kartu daftar jastip / template: judul besar + waktu + chevron */
 .jastip-card {
-    @apply relative flex h-[61px] items-center rounded-card bg-white pl-[9px] pr-[10px];
+    @apply relative flex min-h-[61px] items-center rounded-card bg-white pt-[22px] pb-[10px] pl-[9px] pr-[10px];
 }
-.jastip-card__title { @apply flex-1 text-[20px] leading-6 font-semibold text-ink; }
-.jastip-card__time { @apply absolute top-[10px] right-[10px] text-[10px] font-light text-mute; }
-.jastip-card__chevron { @apply absolute right-[9px] bottom-[8px] text-[#c8c8c8]; }
+.jastip-card__title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3; /* cukup ruang untuk ekor huruf g, p, y */
+    color: #323232;
+    padding-right: 28px; /* jarak dari panah */
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* maksimal 2 baris */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.jastip-card__time {
+    @apply absolute top-[10px] right-[10px] text-[10px] font-light text-mute;
+}
+.jastip-card__chevron {
+    @apply absolute right-[9px] bottom-[8px] text-[#c8c8c8];
+}
 
 /* ---------- Calon pembeli (baris nama + tombol) ---------- */
-.buyer-row { @apply flex h-[51px] items-center justify-between rounded-[14px] bg-white pr-2 pl-[9px]; }
-.buyer-row__name { @apply text-[16px] font-semibold text-ink; }
-.buyer-row__actions { @apply flex items-center gap-[3px]; }
-.buyer-row__actions .btn { @apply h-[27px] w-auto px-[11px] text-[10px]; }
-.close-jastip { @apply mt-[6px] flex h-[42px] items-center justify-center rounded-[14px] bg-white text-[18px] font-semibold text-danger; }
+.buyer-row {
+    @apply flex h-[51px] items-center justify-between rounded-[14px] bg-white pr-2 pl-[9px];
+}
+.buyer-row__name {
+    @apply text-[16px] font-semibold text-ink;
+}
+.buyer-row__actions {
+    @apply flex items-center gap-[3px];
+}
+.buyer-row__actions .btn {
+    @apply h-[27px] w-auto px-[11px] text-[10px];
+}
+.close-jastip {
+    @apply mt-[6px] flex h-[42px] items-center justify-center rounded-[14px] bg-white text-[18px] font-semibold text-danger;
+}
 
 /* ---------- Kartu pembeli (detail pesanan) ---------- */
-.order-card { @apply relative rounded-[12px] bg-white px-[15px] pt-[11px] pb-[7px]; }
-.order-card__head { @apply flex items-center justify-between gap-2; }
-.order-card__name { @apply text-[16px] leading-6 font-semibold text-ink; }
-.order-card__meta { @apply flex items-center gap-[10px]; }
-.order-card__time { @apply text-[9px] font-light text-mute; }
-.order-card__addr { @apply mt-[9px] flex items-center gap-[9px] text-[10px] font-light text-ink; }
-.order-card__lines { @apply mt-[8px] flex flex-col; }
-.order-card__line { @apply grid grid-cols-[146px_20px_1fr] items-center text-[10px] leading-[19px] font-semibold text-ink; }
-.order-card__line > :nth-child(2) { @apply ml-0; }
-.order-card__line > :last-child { @apply pr-[3px] text-right font-normal text-mute; }
-.order-card__total { @apply mt-[4px] flex items-center justify-end gap-[8px] pr-[1px] text-[14px] font-semibold tracking-[0.5px] text-ink; }
-.order-card__total .rp { @apply rounded-[3px] bg-brand px-[5px] py-[2px] text-[6px] font-semibold leading-none text-white; }
-.order-card__chevron { @apply mt-[10px] flex justify-end pr-[1px] text-[#c8c8c8]; }
+.order-card {
+    @apply relative rounded-[12px] bg-white px-[15px] pt-[11px] pb-[7px];
+}
+.order-card__head {
+    @apply flex items-center justify-between gap-2;
+}
+.order-card__name {
+    @apply text-[16px] leading-6 font-semibold text-ink;
+}
+.order-card__meta {
+    @apply flex items-center gap-[10px];
+}
+.order-card__time {
+    @apply text-[9px] font-light text-mute;
+}
+.order-card__addr {
+    @apply mt-[9px] flex items-center gap-[9px] text-[10px] font-light text-ink;
+}
+.order-card__lines {
+    @apply mt-[8px] flex flex-col;
+}
+.order-card__line {
+    @apply grid grid-cols-[146px_20px_1fr] items-center text-[10px] leading-[19px] font-semibold text-ink;
+}
+.order-card__line > :nth-child(2) {
+    @apply ml-0;
+}
+.order-card__line > :last-child {
+    @apply pr-[3px] text-right font-normal text-mute;
+}
+.order-card__total {
+    @apply mt-[4px] flex items-center justify-end gap-[8px] pr-[1px] text-[14px] font-semibold tracking-[0.5px] text-ink;
+}
+.order-card__total .rp {
+    @apply rounded-[3px] bg-brand px-[5px] py-[2px] text-[6px] font-semibold leading-none text-white;
+}
+.order-card__chevron {
+    @apply mt-[10px] flex justify-end pr-[1px] text-[#c8c8c8];
+}
 
 /* ---------- Detail jastip (kartu ringkasan jastip) ---------- */
-.summary-card { @apply mx-4 rounded-card bg-white px-[14px] pt-[11px] pb-[17px]; }
-.summary-card__title { @apply text-[28px] leading-[34px] font-bold tracking-[-0.3px] text-ink; }
-.summary-card__desc { @apply mt-[1px] text-[11px] leading-[14px] font-normal text-ink; }
-.summary-card__photo { @apply mt-4 -mx-[3px] h-[200px] w-[calc(100%+6px)] max-w-none rounded-[12px] object-cover; }
-.summary-card__rows { @apply mt-[12px]; }
-.summary-card__actions { @apply mt-3 flex flex-col gap-[8px]; }
+.summary-card {
+    @apply mx-4 rounded-card bg-white px-[14px] pt-[11px] pb-[17px];
+}
+.summary-card__title {
+    @apply text-[28px] leading-[34px] font-bold tracking-[-0.3px] text-ink;
+}
+.summary-card__desc {
+    @apply mt-[1px] text-[11px] leading-[14px] font-normal text-ink;
+}
+.summary-card__photo {
+    @apply mt-4 -mx-[3px] h-[200px] w-[calc(100%+6px)] max-w-none rounded-[12px] object-cover;
+}
+.summary-card__rows {
+    @apply mt-[12px];
+}
+.summary-card__actions {
+    @apply mt-3 flex flex-col gap-[8px];
+}
 
 /* ---------- Template Jastip ---------- */
-.template-list { @apply mt-2 flex flex-col gap-5 px-4; }
-.template-list .jastip-card { @apply h-[61px]; }
+.template-list {
+    @apply mt-2 flex flex-col gap-5 px-4;
+}
+.template-list .jastip-card {
+    @apply h-[61px];
+}
