@@ -9,10 +9,12 @@ use Illuminate\Http\Request;
 class RatingController extends Controller
 {
     // ===== UC-10 (Anggi) =====
-    public function tampilPopupRating(): RedirectResponse
+    public function tampilPopupRating(Request $request): RedirectResponse
     {
-        // Popup rating ada di halaman progres pesanan yang sudah selesai.
-        return redirect('/pesanan');
+        // Popup rating berada di halaman progres pesanan yang sudah selesai.
+        return $request->filled('pesanan')
+            ? redirect()->route('pesanan.progres', (int) $request->query('pesanan'))
+            : redirect()->route('pesanan.status', 'selesai');
     }
 
     // ===== UC-10 (Anggi) =====
@@ -24,6 +26,8 @@ class RatingController extends Controller
 
         // Hanya pesanan milik pembeli yang sedang login.
         $pesanan = $request->user()->pesanan()->with('postinganJastip')->findOrFail($id_pesanan);
+
+        abort_unless($pesanan->status === 'selesai', 403, 'Rating hanya untuk pesanan yang sudah selesai.');
 
         ReviewJastiper::updateOrCreate(
             ['pesanan_id' => $pesanan->id],

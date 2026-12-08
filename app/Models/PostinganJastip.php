@@ -29,6 +29,27 @@ class PostinganJastip extends Model
         ];
     }
 
+    public function masihBuka(): bool
+    {
+        return $this->status_jastip === 'buka' && $this->deadline->isFuture();
+    }
+
+    /** Kelompok tab di Dashboard Jastip: tersedia, proses, selesai, atau gagal. */
+    public function kelompokDashboard(): string
+    {
+        if ($this->masihBuka()) {
+            return 'tersedia';
+        }
+
+        $status = $this->pesanan->pluck('status');
+
+        return match (true) {
+            $status->intersect(['menunggu', 'diproses'])->isNotEmpty() => 'proses',
+            $status->contains('selesai') => 'selesai',
+            default => 'gagal',
+        };
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

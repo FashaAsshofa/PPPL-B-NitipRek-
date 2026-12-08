@@ -1,107 +1,65 @@
-{{-- Figma: 6.1 Template Setting — tambah template (431:5355) --}}
+{{-- Figma: 6.1 Template Setting — tambah template (431:5355). Dipakai juga untuk edit. --}}
 @extends('layouts.app')
 
-@section('title', 'Tambah Template Jastip')
+@section('title', $template ? 'Edit Template Jastip' : 'Tambah Template Jastip')
+@section('statis', true)
 
 @push('page-css')
-@vite(['resources/css/pages/form-titip.css'])
+    @vite(['resources/css/pages/form-titip.css'])
 @endpush
 
 @section('content')
-@include('components.app-bar', ['title' => 'Template Jastip'])
+    @include('components.app-bar', ['title' => 'Template Jastip', 'back' => route('template.index')])
+    @include('components.pesan')
 
-<style>
-    .nr-row { display:flex; gap:8px; align-items:center; padding:6px 0; }
-    .nr-row input { flex:1; min-width:0; border:0; background:transparent; outline:0; padding:8px 0; }
-    .nr-label { font-weight:600; margin:10px 0 2px; }
-    .nr-err { color:#c0392b; font-size:13px; margin-bottom:8px; }
-</style>
+    @php
+        $menu = old('menu', $template?->itemTemplateJastip->map(fn ($i) => ['nama_produk' => $i->nama_item, 'harga' => (float) $i->harga])->all() ?? [[]]);
+        $lokasi = old('lokasi', $template?->lokasiTemplateJastip->pluck('nama_lokasi')->all() ?? ['']);
+    @endphp
 
-<form class="form-card" method="POST" action="{{ route('template.store') }}" id="form-template">
-    @csrf
+    <form class="form-card" method="post" enctype="multipart/form-data"
+          action="{{ $template ? route('template.update', $template->id) : route('template.store') }}">
+        @csrf
+        @if ($template) @method('PUT') @endif
 
-    @if ($errors->any())
-        <div class="nr-err">
-            @foreach ($errors->all() as $e) <div>{{ $e }}</div> @endforeach
+        <input type="text" name="judul" class="form-title" placeholder="Tambahkan judul...." value="{{ old('judul', $template?->judul) }}" required>
+        <div class="form-sep"></div>
+        <textarea name="deskripsi" class="form-desc !h-[90px]" placeholder="Tambahkan deskripsi....">{{ old('deskripsi', $template?->deskripsi) }}</textarea>
+
+        <div class="form-sep"></div>
+        <div data-daftar="menu">
+            @foreach (array_values($menu) as $i => $item)
+                <div class="form-pair" data-baris>
+                    <input name="menu[{{ $i }}][nama_produk]" class="form-input" placeholder="Nama menu" value="{{ $item['nama_produk'] ?? '' }}" required>
+                    <input name="menu[{{ $i }}][harga]" class="form-input form-input--harga" type="number" min="0" placeholder="Harga" value="{{ $item['harga'] ?? '' }}" required>
+                </div>
+            @endforeach
         </div>
-    @endif
+        <button type="button" class="field-row field-row--hint form-row" data-tambah="menu">
+            <span>Tambahkan menu</span>@include('components.icon', ['name' => 'plus', 'class' => 'field-row__plus size-[15px]'])
+        </button>
 
-    <input type="text" name="judul" class="form-title" placeholder="Tambahkan judul...." value="{{ old('judul') }}" required>
-    <div class="form-sep"></div>
-    <textarea name="deskripsi" class="form-desc" placeholder="Tambahkan deskripsi....">{{ old('deskripsi') }}</textarea>
+        <div class="form-sep"></div>
+        <div data-daftar="lokasi">
+            @foreach (array_values($lokasi) as $nama)
+                <input name="lokasi[]" class="form-input form-row" placeholder="Lokasi" value="{{ $nama }}" data-baris required>
+            @endforeach
+        </div>
+        <button type="button" class="field-row field-row--hint form-row" data-tambah="lokasi">
+            <span>Tambahkan lokasi</span>@include('components.icon', ['name' => 'plus', 'class' => 'field-row__plus size-[15px]'])
+        </button>
 
-    <div class="form-sep"></div>
-    <div class="nr-label">Menu</div>
-    <div id="menu-list" class="nr-dyn">
-        @foreach (old('menu', [['nama_produk' => '', 'harga' => '']]) as $i => $m)
-            <div class="nr-row">
-                <input type="text" name="menu[{{ $i }}][nama_produk]" value="{{ $m['nama_produk'] ?? '' }}" placeholder="Nama menu">
-                <input type="number" name="menu[{{ $i }}][harga]" value="{{ $m['harga'] ?? '' }}" min="0" placeholder="Harga">
-            </div>
-        @endforeach
-    </div>
-    <button type="button" id="tambah-menu" class="field-row field-row--hint form-row">
-        <span>Tambahkan menu</span>
-        @include('components.icon', ['name' => 'plus', 'class' => 'field-row__plus size-[15px]'])
-    </button>
+        <div class="form-sep"></div>
+        <label class="form-label">Harga ongkir
+            <input name="ongkir" type="number" min="0" class="form-input" value="{{ old('ongkir', $template ? (float) $template->ongkir : '') }}" required>
+        </label>
+        <label class="form-label">Batas waktu jastip
+            <input name="batas_waktu" type="time" class="form-input" value="{{ old('batas_waktu', substr((string) $template?->batas_waktu, 0, 5)) }}">
+        </label>
+        @include('components.tag-foto', ['tag' => old('tag', $template?->tag)])
 
-    <div class="form-sep"></div>
-    <div class="nr-label">Lokasi</div>
-    <div id="lokasi-list" class="nr-dyn">
-        @foreach (old('lokasi', ['']) as $lok)
-            <div class="nr-row"><input type="text" name="lokasi[]" value="{{ $lok }}" placeholder="Nama lokasi"></div>
-        @endforeach
-    </div>
-    <button type="button" id="tambah-lokasi" class="field-row field-row--hint form-row">
-        <span>Tambahkan lokasi</span>
-        @include('components.icon', ['name' => 'plus', 'class' => 'field-row__plus size-[15px]'])
-    </button>
-
-    <div class="form-sep"></div>
-    <div class="nr-label">Harga ongkir</div>
-    <div class="nr-row"><input type="number" name="ongkir" value="{{ old('ongkir') }}" min="0" placeholder="Contoh: 3000" required></div>
-
-    <div class="form-sep"></div>
-    <div class="nr-label">Batas waktu jastip (jam)</div>
-    <div class="nr-row"><input type="time" name="batas_waktu" value="{{ old('batas_waktu') }}"></div>
-
-    <div class="form-sep"></div>
-    <div class="nr-label">Tag item</div>
-    <div class="nr-row"><input type="text" name="tag" value="{{ old('tag') }}" placeholder="Contoh: makanan"></div>
-
-    <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Simpan Template</button>
-    </div>
-</form>
-
-<script>
-(function () {
-    var menuIdx = document.querySelectorAll('#menu-list .nr-row').length;
-
-    document.getElementById('tambah-menu').addEventListener('click', function () {
-        var row = document.createElement('div');
-        row.className = 'nr-row';
-        row.innerHTML =
-            '<input type="text" name="menu[' + menuIdx + '][nama_produk]" placeholder="Nama menu">' +
-            '<input type="number" name="menu[' + menuIdx + '][harga]" min="0" placeholder="Harga">';
-        document.getElementById('menu-list').appendChild(row);
-        menuIdx++;
-    });
-
-    document.getElementById('tambah-lokasi').addEventListener('click', function () {
-        var row = document.createElement('div');
-        row.className = 'nr-row';
-        row.innerHTML = '<input type="text" name="lokasi[]" placeholder="Nama lokasi">';
-        document.getElementById('lokasi-list').appendChild(row);
-    });
-
-    // Buang baris kosong sebelum dikirim supaya tidak gagal validasi.
-    document.getElementById('form-template').addEventListener('submit', function () {
-        document.querySelectorAll('.nr-dyn .nr-row').forEach(function (row) {
-            var kosong = Array.prototype.every.call(row.querySelectorAll('input'), function (i) { return !i.value.trim(); });
-            if (kosong) row.remove();
-        });
-    });
-})();
-</script>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">{{ $template ? 'Simpan Template' : 'Tambah Template Jastip' }}</button>
+        </div>
+    </form>
 @endsection

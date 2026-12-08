@@ -55,6 +55,7 @@ class DashboardJastipController extends Controller
 
         Notifikasi::create([
             'user_id' => $pesanan->user_id,
+            'pesanan_id' => $pesanan->id,
             'judul' => 'Status Pesanan',
             'pesan' => 'Pesananmu sudah selesai. Jangan lupa beri penilaian ya!',
             'tipe' => 'status_pesanan',

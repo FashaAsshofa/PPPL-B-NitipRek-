@@ -4,27 +4,42 @@
 @section('title', 'Dashboard Jastip — Calon Pembeli')
 
 @push('page-css')
-@vite(['resources/css/pages/dashboard.css'])
+    @vite(['resources/css/pages/dashboard.css'])
 @endpush
 
 @section('content')
-@include('components.app-bar', ['title' => 'Dashboard Jastip'])
+    @include('components.app-bar', ['title' => 'Dashboard Jastip', 'back' => route('dashboard.jastip')])
+    @include('components.pesan')
 
-<main class="flex flex-col gap-[6px] px-4">
-    @if (session('ok'))
-        <div style="color:#2e7d32;font-size:14px;margin-bottom:6px">{{ session('ok') }}</div>
-    @endif
+    <main class="flex flex-col gap-[6px] px-4">
+        @forelse ($daftarPesanan as $pesanan)
+            <div class="buyer-row">
+                <span class="buyer-row__name">{{ $pesanan->user->name }}</span>
+                <div class="buyer-row__actions">
+                    @if ($pesanan->pembayaran->contains('status_verifikasi', 'menunggu'))
+                        <a href="{{ route('pembayaran.buka', $pesanan->id) }}" class="btn btn-outline">Bukti Pembayaran</a>
+                        <form method="post" action="{{ route('pembayaran.verifikasi', $pesanan->id) }}">
+                            @csrf
+                            <button class="btn btn-primary">Verifikasi</button>
+                        </form>
+                    @else
+                        <span class="pr-2 text-[11px] text-mute">Belum bayar</span>
+                    @endif
+                </div>
+            </div>
+        @empty
+            <p class="p-4 text-center text-[13px] text-mute">Belum ada calon pembeli.</p>
+        @endforelse
 
-    @forelse ($daftarPesanan as $pesanan)
-        @include('dashboard-jastip.partials.item-jastip', ['pesanan' => $pesanan])
-    @empty
-        <p style="text-align:center;padding:1.5rem">Belum ada pembeli.</p>
-    @endforelse
-
-    <a href="{{ route('dashboard.jastip') }}" class="close-jastip">Kembali ke Dashboard</a>
-</main>
+        @if ($jastip->masihBuka())
+            <form method="post" action="{{ route('jastip.tutup', $jastip->id) }}">
+                @csrf
+                <button class="close-jastip w-full">Tutup Jastip</button>
+            </form>
+        @endif
+    </main>
 @endsection
 
 @section('bottom')
-@include('dashboard-jastip.partials.tabs-detail', ['active' => 'calon'])
+    @include('dashboard-jastip.partials.tabs-detail', ['active' => 'calon'])
 @endsection

@@ -3,30 +3,53 @@
 
 @section('title', 'Pilih Bukti Pembayaran')
 @section('hide_status_bar', true)
+@section('statis', true)
 
 @push('page-css')
-@vite(['resources/css/pages/popup.css'])
+    @vite(['resources/css/pages/popup.css'])
 @endpush
 
 @section('content')
-<div class="overlay">
-    <form class="sheet !pt-4" method="POST" action="{{ route('pembayaran.store', $pesanan->id) }}" enctype="multipart/form-data">
-        @csrf
+    @if (isset($pesanan))
+        {{-- Dari PembayaranController@show_pilih_foto ($pesanan): form unggah bukti pembayaran. --}}
+        @php
+            $daftarMetode = $pesanan->postinganJastip->metodePembayaran;
+        @endphp
+        <div class="overlay">
+            @include('components.pesan')
+            <form class="sheet !pt-5 !pb-5" action="{{ route('pembayaran.store', $pesanan->id) }}" method="post" enctype="multipart/form-data">
+                @csrf
+                <div class="gallery-head">
+                    @include('components.icon', ['name' => 'camera', 'class' => 'size-[17px]'])
+                    <span>Bukti Pembayaran</span>
+                </div>
 
-        @if (session('error') || $errors->any())
-            <div style="color:#c0392b;font-size:13px;margin-bottom:8px">
-                {{ session('error') ?? $errors->first() }}
-            </div>
-        @endif
+                @if ($daftarMetode->count() > 1)
+                    <label class="order-note">
+                        <select name="metode_pembayaran_id" class="w-full bg-transparent">
+                            @foreach ($daftarMetode as $metode)
+                                <option value="{{ $metode->id }}">{{ $metode->jenis === 'qris' ? 'QRIS' : $metode->nomor_rekening }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                @endif
 
-        <h2 style="font-weight:700;margin-bottom:8px">Upload bukti pembayaran</h2>
-        <p style="font-size:14px;margin-bottom:12px">
-            Total: Rp. {{ number_format($pesanan->total_bayar, 0, ',', '.') }}
-        </p>
+                <label class="order-note">
+                    <input type="file" name="bukti_bayar" accept="image/png,image/jpeg" required class="w-full">
+                </label>
 
-        <input type="file" name="bukti_bayar" accept="image/png,image/jpeg" required style="margin-bottom:16px">
+                <button type="submit" class="btn btn-primary btn-lg">Kirim Bukti</button>
+            </form>
+        </div>
+    @else
+        @include('components.gallery-sheet', ['fotos' => ['qris-pribadi.png', 'mie-ayam.png', 'martabak.png', 'bebek.png', 'nasi-goreng.png']])
 
-        <button type="submit" class="btn btn-primary btn-lg">Kirim bukti pembayaran</button>
-    </form>
-</div>
+        <script>
+            // Pratinjau: memilih foto bukti mengarah ke halaman tunggu.
+            document.querySelectorAll('.gallery-cell:not(.gallery-cell--camera)').forEach(function (foto) {
+                foto.style.cursor = 'pointer';
+                foto.addEventListener('click', function () { window.location.href = "{{ route('pesen-jastip.tunggu') }}"; });
+            });
+        </script>
+    @endif
 @endsection

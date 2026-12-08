@@ -1,48 +1,50 @@
-{{-- Figma: Detail Jastip — Pembeli (terverifikasi) --}}
+{{-- Figma: 6.2 Detail Jastip — Pembeli (226:8559) --}}
 @extends('layouts.app')
 
 @section('title', 'Dashboard Jastip — Pembeli')
 
 @push('page-css')
-@vite(['resources/css/pages/dashboard.css'])
+    @vite(['resources/css/pages/dashboard.css'])
 @endpush
 
 @section('content')
-@include('components.app-bar', ['title' => 'Dashboard Jastip'])
+    @include('components.app-bar', ['title' => 'Dashboard Jastip', 'back' => route('dashboard.jastip')])
+    @include('components.pesan')
 
-<main class="flex flex-col gap-[6px] px-4">
-    @if (session('ok'))
-        <div style="color:#2e7d32;font-size:14px;margin-bottom:6px">{{ session('ok') }}</div>
-    @endif
-    @if (session('error'))
-        <div style="color:#c0392b;font-size:14px;margin-bottom:6px">{{ session('error') }}</div>
-    @endif
-
-    @forelse ($daftarPembeli as $pesanan)
-        <div class="buyer-row">
-            <span class="buyer-row__name">
-                {{ $pesanan->user->name }}
-                <small style="display:block;opacity:.7">
-                    {{ $pesanan->itemPesanan->map(fn ($ip) => $ip->jumlah . 'x ' . $ip->itemJastip->nama_item)->join(', ') }}
-                    · {{ ucfirst($pesanan->status) }}
-                </small>
-            </span>
-            <div class="buyer-row__actions">
-                <a href="{{ route('dashboard.alamat', $pesanan->id) }}" class="btn btn-outline">Lihat Alamat</a>
-                @if ($pesanan->status === 'diproses')
-                    <form method="POST" action="{{ route('dashboard.selesai', $pesanan->id) }}" style="display:inline">
-                        @csrf
-                        <button type="submit" class="btn btn-primary">Tandai Selesai</button>
-                    </form>
-                @endif
-            </div>
-        </div>
-    @empty
-        <p style="text-align:center;padding:1.5rem">Belum ada pembeli yang pembayarannya terverifikasi.</p>
-    @endforelse
-</main>
+    <main class="flex flex-col gap-[6px] px-4 pb-[70px]">
+        @forelse ($daftarPembeli as $pesanan)
+            <a href="{{ route('dashboard.alamat', $pesanan->id) }}" class="order-card">
+                <div class="order-card__head">
+                    <h2 class="order-card__name">{{ $pesanan->user->name }}</h2>
+                    <div class="order-card__meta">
+                        <span class="order-card__time">{{ $pesanan->tgl_pesan->locale('id')->diffForHumans() }}</span>
+                        <span class="badge badge-status {{ $pesanan->status === 'selesai' ? 'badge-ok' : 'badge-dark' }}">{{ $pesanan->status === 'selesai' ? 'Selesai' : 'Belum' }}</span>
+                    </div>
+                </div>
+                <div class="order-card__addr">
+                    @include('components.icon', ['name' => 'pin', 'class' => 'size-[17px] text-brand'])
+                    <span>{{ $pesanan->alamatPengantaran->detail_alamat }}</span>
+                </div>
+                <div class="order-card__lines">
+                    @foreach ($pesanan->itemPesanan as $baris)
+                        <div class="order-card__line"><span>{{ $baris->itemJastip->nama_item }}</span><span>{{ $baris->jumlah }}</span><span>@include('components.rupiah', ['nilai' => $baris->subtotal])</span></div>
+                    @endforeach
+                </div>
+                <div class="order-card__total"><span class="rp">Rp</span><span>@include('components.rupiah', ['nilai' => $pesanan->total_bayar])</span></div>
+                <div class="order-card__chevron">@include('components.icon', ['name' => 'chevron-right', 'class' => 'size-[15px]'])</div>
+            </a>
+            @if ($pesanan->status === 'diproses')
+                <form method="post" action="{{ route('dashboard.selesai', $pesanan->id) }}">
+                    @csrf
+                    <button class="btn btn-primary">Tandai Selesai</button>
+                </form>
+            @endif
+        @empty
+            <p class="p-4 text-center text-[13px] text-mute">Belum ada pembeli terverifikasi.</p>
+        @endforelse
+    </main>
 @endsection
 
 @section('bottom')
-@include('dashboard-jastip.partials.tabs-detail', ['active' => 'pembeli'])
+    @include('dashboard-jastip.partials.tabs-detail', ['active' => 'pembeli'])
 @endsection

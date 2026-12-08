@@ -8,5 +8,5 @@
 @endpush
 
 @section('content')
-    @include('components.status-screen', ['maskot' => 'acc', 'judul' => 'Jastip Di ACC!'])
+    @include('components.status-screen', ['maskot' => 'acc', 'judul' => 'Jastip Di ACC!', 'tujuan' => isset($pesanan) ? route('pesanan.progres', $pesanan->id) : route('timeline.index')])
 @endsection

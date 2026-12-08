@@ -4,46 +4,51 @@
 @section('title', 'Pembayaran')
 
 @push('page-css')
-@vite(['resources/css/pages/pembayaran.css'])
+    @vite(['resources/css/pages/pembayaran.css'])
 @endpush
 
 @section('content')
-@include('components.app-bar', ['title' => 'Pembayaran'])
+    @include('components.app-bar', ['title' => 'Pembayaran'])
+    @include('components.pesan')
 
-@php
-    $qris = $daftarMetodePembayaran->firstWhere('jenis', 'qris');
-    $transfer = $daftarMetodePembayaran->where('jenis', 'transfer');
-@endphp
+    @php
+        // Dari PembayaranController@show_detail_pembayaran ($pesanan, $daftarMetodePembayaran, $totalBayar).
+        // Tanpa data (rute pratinjau lama), tampilan statis tetap dipakai.
+        $adaData = isset($pesanan);
 
-<main class="pay-card">
-    <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:12px">
-        <span>Total bayar</span>
-        <span>Rp. {{ number_format($totalBayar, 0, ',', '.') }}</span>
-    </div>
+        if ($adaData) {
+            $qris = $daftarMetodePembayaran->firstWhere('jenis', 'qris');
+            $gambarQris = $qris ? ($qris->gambar_qris ? asset('storage/'.$qris->gambar_qris) : asset('images/qris.png')) : null;
+            $rekening = $daftarMetodePembayaran->where('jenis', 'transfer')->map(function ($metode) {
+                // nomor_rekening disimpan sebagai "BANK - nomor".
+                $bagian = array_map('trim', explode(' - ', (string) $metode->nomor_rekening, 2));
 
-    <h2 class="pay-card__title">QRIS Seller</h2>
-    <div class="pay-qris">
-        @if ($qris && $qris->gambar_qris)
-            <img src="{{ asset('storage/' . $qris->gambar_qris) }}" alt="QRIS Seller">
-        @else
-            <p style="padding:1rem;text-align:center">QRIS belum tersedia, silakan transfer ke rekening di bawah.</p>
+                return [$bagian[0], $bagian[1] ?? ''];
+            })->values()->all();
+            $total = 'Rp. '.number_format((float) $totalBayar, 0, ',', '.');
+        } else {
+            $gambarQris = asset('images/qris.png');
+            $rekening = [['BNI', '5052626888'], ['ShopeePay', '95955585855'], ['Gopay', '0859441252658']];
+        }
+    @endphp
+
+    <main class="pay-card">
+        @if ($gambarQris)
+            <h2 class="pay-card__title">QRIS Seller</h2>
+            <div class="pay-qris"><img src="{{ $gambarQris }}" alt="QRIS Pribadi" @if ($adaData && $qris?->gambar_qris) class="!static !h-full !w-full object-contain" @endif></div>
         @endif
-    </div>
 
-    <div class="pay-accounts">
-        @forelse ($transfer as $m)
-            @php $bagian = explode(' - ', $m->nomor_rekening ?? '', 2); @endphp
-            <div class="pay-account">
-                <span>{{ count($bagian) === 2 ? $bagian[0] : $m->nama_penerima }}</span>
-                <span>{{ count($bagian) === 2 ? $bagian[1] : $m->nomor_rekening }}</span>
-            </div>
-        @empty
-            <p>Belum ada rekening.</p>
-        @endforelse
-    </div>
+        <div class="pay-accounts">
+            @foreach ($rekening as [$bank, $nomor])
+                <div class="pay-account"><span>{{ $bank }}</span><span>{{ $nomor }}</span></div>
+            @endforeach
+            @if ($adaData)
+                <div class="pay-account"><span>Total Bayar</span><span>{{ $total }}</span></div>
+            @endif
+        </div>
 
-    <div class="pay-actions">
-        <a href="{{ route('pembayaran.bukti', $pesanan->id) }}" class="btn btn-primary">Upload Bukti Pembayaran</a>
-    </div>
-</main>
+        <div class="pay-actions">
+            <a href="{{ $adaData ? route('pembayaran.bukti', $pesanan->id) : route('pesen-jastip.popup-bukti-pembayaran') }}" class="btn btn-primary">Upload Bukti Pembayaran</a>
+        </div>
+    </main>
 @endsection
