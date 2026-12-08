@@ -1,15 +1,36 @@
 @extends('layouts.app')
 @section('title', 'Akun')
 @section('content')
-@include('components.app-bar', ['title' => 'Akun'])<main class="nr-account">
-<img src="{{ asset('images/avatar-fasha.png') }}" alt="" width="140" class="mx-auto rounded-full">
-<h1 class="text-center mt-2" id="profile-name">M. Fasha Asshofa</h1>
-<form onsubmit="event.preventDefault(); const editing=this.username.readOnly; this.username.readOnly=this.address.readOnly=!editing; this.querySelector('button').textContent=editing?'Simpan':'Edit akun'; if(editing)this.username.focus(); else document.querySelector('#profile-name').textContent=this.username.value;">
-<button class="nr-accent block mx-auto my-5 text-xs">Edit akun</button>
-<label for="username">Username</label>
-<input id="username" name="username" value="M. Fasha Asshofa" readonly required>
-<label for="address">Alamat</label>
-<input id="address" name="address" value="Jl. Tegal Mulyorejo Baru 99" readonly required></form>
-<p class="nr-accent my-5">Ubah Password</p>
-<div class="btn bg-white text-red-500">Hapus Akun</div></main>
+@include('components.app-bar', ['title' => 'Akun'])
+<main class="nr-account">
+    @include('components.icon', ['name' => 'user', 'class' => 'mx-auto size-24'])
+    <h1 class="text-center mt-2">{{ $user->name }}</h1>
+
+    @if (session('status'))
+        <p class="mt-4" role="status">{{ session('status') }}</p>
+    @endif
+
+    <form action="{{ route('profil.update') }}" method="post">
+        @csrf
+        @method('PUT')
+
+        <label for="name">Nama lengkap</label>
+        <input id="name" name="name" value="{{ old('name', $user->name) }}" autocomplete="name" maxlength="255" required>
+        @error('name') <p class="text-red-600" role="alert">{{ $message }}</p> @enderror
+
+        <label for="username">Username</label>
+        <input id="username" name="username" value="{{ old('username', $user->username) }}" autocomplete="username" maxlength="255" required>
+        @error('username') <p class="text-red-600" role="alert">{{ $message }}</p> @enderror
+
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" autocomplete="email" maxlength="255" required>
+        @error('email') <p class="text-red-600" role="alert">{{ $message }}</p> @enderror
+
+        <label for="password">Password baru (opsional)</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" minlength="8">
+        @error('password') <p class="text-red-600" role="alert">{{ $message }}</p> @enderror
+
+        <button type="submit" class="btn btn-primary mt-5">Simpan perubahan</button>
+    </form>
+</main>
 @endsection

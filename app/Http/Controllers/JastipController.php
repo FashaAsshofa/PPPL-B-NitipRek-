@@ -16,17 +16,17 @@ class JastipController extends Controller
     // ===== UC-04 (Fasha) =====
     public function index(): View
     {
-        // TODO: diisi lewat patch UC-04 (Fasha)
-    }
-
-    // ===== UC-05 (Aiman) =====
-    public function index_timeline(): View
-    {
         $daftarJastip = PostinganJastip::with(['user', 'lokasiPostinganJastip', 'itemJastip'])
             ->latest()
             ->get();
 
         return view('pesen-jastip.timeline', ['daftarJastip' => $daftarJastip]);
+    }
+
+    // ===== UC-05 (Aiman) =====
+    public function index_timeline(): View
+    {
+        return $this->index();
     }
 
     // ===== UC-05 (Aiman) =====

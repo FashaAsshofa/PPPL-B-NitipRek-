@@ -45,9 +45,9 @@ Route::prefix('dashboard-jastip')->group(function () {
 });
 
 // Pratinjau layar tambahan.
-Route::view('/ui/login', 'akun.login');
-Route::view('/ui/daftar', 'akun.daftar');
-Route::view('/ui/akun', 'akun.profil');
+Route::redirect('/ui/login', '/login');
+Route::redirect('/ui/daftar', '/register');
+Route::redirect('/ui/akun', '/profil');
 Route::view('/ui/pengaturan', 'akun.pengaturan');
 Route::view('/ui/disimpan', 'pesen-jastip.disimpan');
 Route::view('/ui/notifikasi', 'pesen-jastip.daftar-notifikasi');
