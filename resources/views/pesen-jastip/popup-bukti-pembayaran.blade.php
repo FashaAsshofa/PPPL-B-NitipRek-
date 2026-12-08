@@ -9,13 +9,45 @@
 @endpush
 
 @section('content')
-    @include('components.gallery-sheet', ['fotos' => ['qris-pribadi.png', 'mie-ayam.png', 'martabak.png', 'bebek.png', 'nasi-goreng.png']])
+    @if (isset($pesanan))
+        {{-- Dari PembayaranController@show_pilih_foto ($pesanan): form unggah bukti pembayaran. --}}
+        @php
+            $daftarMetode = $pesanan->postinganJastip->metodePembayaran;
+        @endphp
+        <div class="overlay">
+            <form class="sheet !pt-5 !pb-5" action="{{ route('pembayaran.store', $pesanan->id) }}" method="post" enctype="multipart/form-data">
+                @csrf
+                <div class="gallery-head">
+                    @include('components.icon', ['name' => 'camera', 'class' => 'size-[17px]'])
+                    <span>Bukti Pembayaran</span>
+                </div>
 
-    <script>
-        // Pratinjau: memilih foto bukti mengarah ke halaman tunggu.
-        document.querySelectorAll('.gallery-cell:not(.gallery-cell--camera)').forEach(function (foto) {
-            foto.style.cursor = 'pointer';
-            foto.addEventListener('click', function () { window.location.href = "{{ route('pesen-jastip.tunggu') }}"; });
-        });
-    </script>
+                @if ($daftarMetode->count() > 1)
+                    <label class="order-note">
+                        <select name="metode_pembayaran_id" class="w-full bg-transparent">
+                            @foreach ($daftarMetode as $metode)
+                                <option value="{{ $metode->id }}">{{ $metode->jenis === 'qris' ? 'QRIS' : $metode->nomor_rekening }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                @endif
+
+                <label class="order-note">
+                    <input type="file" name="bukti_bayar" accept="image/png,image/jpeg" required class="w-full">
+                </label>
+
+                <button type="submit" class="btn btn-primary btn-lg">Kirim Bukti</button>
+            </form>
+        </div>
+    @else
+        @include('components.gallery-sheet', ['fotos' => ['qris-pribadi.png', 'mie-ayam.png', 'martabak.png', 'bebek.png', 'nasi-goreng.png']])
+
+        <script>
+            // Pratinjau: memilih foto bukti mengarah ke halaman tunggu.
+            document.querySelectorAll('.gallery-cell:not(.gallery-cell--camera)').forEach(function (foto) {
+                foto.style.cursor = 'pointer';
+                foto.addEventListener('click', function () { window.location.href = "{{ route('pesen-jastip.tunggu') }}"; });
+            });
+        </script>
+    @endif
 @endsection
