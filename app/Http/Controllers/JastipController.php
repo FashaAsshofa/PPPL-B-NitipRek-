@@ -51,7 +51,7 @@ class JastipController extends Controller
         $statusMap = [
             'tersedia' => ['buka', 'tersedia'],
             'proses' => ['proses', 'dalam_proses'],
-            'selesai' => ['selesai'],
+            'selesai' => ['tutup'],
             'gagal' => ['gagal'],
             'refund' => ['refund'],
         ];
