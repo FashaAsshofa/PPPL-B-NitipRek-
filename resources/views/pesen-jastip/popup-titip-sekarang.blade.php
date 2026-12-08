@@ -56,7 +56,7 @@
                 </div>
             @endforeach
 
-            <label class="order-note"><input type="text" placeholder="Ada Catatan?..." class="w-full bg-transparent placeholder:text-mute" id="catatan-umum"></label>
+            <label class="order-note"><input type="text" placeholder="Ada Catatan?..." class="w-full bg-transparent placeholder:text-mute" id="catatan-umum" name="catatan_umum"></label>
 
             <div class="order-address">
                 @include('components.icon', ['name' => 'pin', 'class' => 'size-4 text-brand'])
