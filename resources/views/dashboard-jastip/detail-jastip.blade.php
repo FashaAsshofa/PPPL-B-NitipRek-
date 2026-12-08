@@ -1,4 +1,4 @@
-{{-- Figma: 6.2 Detail Jastip (226:8908) --}}
+{{-- Figma: 6.2 Detail Jastip --}}
 @extends('layouts.app')
 
 @section('title', 'Dashboard Jastip — Detail')
@@ -11,12 +11,17 @@
     @include('components.app-bar', ['title' => 'Dashboard Jastip'])
 
     <main class="summary-card">
-        <h2 class="summary-card__title">Keliling Keputih</h2>
-        <p class="summary-card__desc">Jalan2 keliling keputih sambil buka jastip</p>
-        @include('components.summary-body')
+        <h2 class="summary-card__title">{{ optional($jastip ?? null)->judul ?? 'Keliling Keputih' }}</h2>
+        <p class="summary-card__desc">{{ optional($jastip ?? null)->deskripsi ?? 'Jalan2 keliling keputih sambil buka jastip' }}</p>
+        @include('components.summary-body', [
+            'menuItems' => $daftarItem ?? optional($jastip ?? null)->itemJastip ?? collect(),
+            'ongkir' => isset($jastip) ? 'Rp. ' . number_format((float) $jastip->biaya_jasa, 0, ',', '.') : null,
+            'batasWaktu' => isset($jastip) && $jastip->deadline ? $jastip->deadline->format('H.i') : null,
+            'lokasiList' => optional($jastip ?? null)->lokasiPostinganJastip ?? collect(),
+        ])
     </main>
 @endsection
 
 @section('bottom')
-    @include('dashboard-jastip.partials.tabs-detail', ['active' => 'detail'])
+    @include('dashboard-jastip.partials.tabs-detail', ['active' => 'detail', 'jastipId' => optional($jastip ?? null)->id])
 @endsection
