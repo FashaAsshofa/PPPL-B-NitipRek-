@@ -53,7 +53,7 @@ class AuthController extends Controller
         $dataAkun = $this->firstWhere('username', $kredensial['username']);
 
         if ($dataAkun === null || ! Hash::check($kredensial['password'], $dataAkun->password)) {
-            return back()->withInput($request->only('username'));
+            return back()->withErrors(['username' => 'Username atau password salah.'])->withInput($request->only('username'));
         }
 
         Auth::login($dataAkun);

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\TemplateJastip;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
@@ -29,7 +30,7 @@ class TemplateJastipController extends Controller
     }
 
     // ===== UC-14 (Widda) =====
-    public function validasiDataTemplate(Request $request): View
+    public function validasiDataTemplate(Request $request): RedirectResponse
     {
         $dataValid = $request->validate([
             'judul' => ['required', 'string', 'max:255'],
@@ -51,7 +52,7 @@ class TemplateJastipController extends Controller
 
         $this->simpanTemplate($data_template, $menu);
 
-        return $this->index();
+        return redirect()->route('template.index')->with('ok', 'Template tersimpan.');
     }
 
     // ===== UC-14 (Widda) =====

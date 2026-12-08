@@ -7,7 +7,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 
 class PesananController extends Controller
@@ -20,21 +19,39 @@ class PesananController extends Controller
         return view('pesen-jastip.popup-titip-sekarang', [
             'jastip' => $jastip,
             'itemJastipTersedia' => $jastip->itemJastip,
+            'alamat' => Auth::user()->alamatPengantaran()->latest('id')->first(),
         ]);
     }
 
     // ===== UC-06 (Aiman) =====
     public function store_pesanan(Request $request): RedirectResponse
     {
-        if (! $this->validasiPesanan($request)) {
-            return back()->withInput();
-        }
+        // Buang item berjumlah 0, lalu pakai catatan umum untuk semua item yang dipesan.
+        $items = collect($request->input('items', []))
+            ->filter(fn ($r) => (int) ($r['jumlah'] ?? 0) > 0)
+            ->map(fn ($r) => array_merge($r, ['catatan' => $request->input('catatan_umum')]))
+            ->values()->all();
+        $request->merge(['items' => $items]);
+
+        $request->validate([
+            'postingan_jastip_id' => ['required', 'integer', 'exists:postingan_jastip,id'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.item_jastip_id' => ['required', 'integer', 'exists:item_jastip,id'],
+            'items.*.jumlah' => ['required', 'integer', 'min:1'],
+            'items.*.catatan' => ['nullable', 'string', 'max:255'],
+        ], [
+            'items.required' => 'Pilih minimal satu item.',
+            'items.min' => 'Pilih minimal satu item.',
+        ]);
 
         $user = $request->user();
         $postingan = PostinganJastip::findOrFail($request->input('postingan_jastip_id'));
 
-        // Alamat pengantaran: alamat terbaru milik pembeli (data yang sudah ada di alamat_pengantaran).
-        $alamat = $user->alamatPengantaran()->latest('id')->firstOrFail();
+        // Alamat pengantaran: alamat terbaru milik pembeli.
+        $alamat = $user->alamatPengantaran()->latest('id')->first();
+        if (! $alamat) {
+            return back()->withInput()->with('error', 'Tambahkan alamat pengantaran dulu.');
+        }
 
         $pesanan = DB::transaction(function () use ($request, $user, $postingan, $alamat) {
             $total = (float) $postingan->biaya_jasa;
@@ -69,18 +86,6 @@ class PesananController extends Controller
         });
 
         return redirect()->route('pembayaran.show', $pesanan->id);
-    }
-
-    // ===== UC-06 (Aiman) =====
-    private function validasiPesanan(Request $request): bool
-    {
-        return Validator::make($request->all(), [
-            'postingan_jastip_id' => ['required', 'integer', 'exists:postingan_jastip,id'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.item_jastip_id' => ['required', 'integer', 'exists:item_jastip,id'],
-            'items.*.jumlah' => ['required', 'integer', 'min:1'],
-            'items.*.catatan' => ['nullable', 'string', 'max:255'],
-        ])->passes();
     }
 
     // ===== UC-10 (Anggi) =====
