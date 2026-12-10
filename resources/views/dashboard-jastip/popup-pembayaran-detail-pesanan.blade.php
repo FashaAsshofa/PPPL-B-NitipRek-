@@ -27,7 +27,7 @@
             <div class="sheet-actions !mt-[10px]">
                 <a href="{{ route('pembayaran.hubungi', $pesanan->user_id) }}" class="btn btn-outline">Hubungi Pembeli</a>
                 @if ($pesanan->status === 'menunggu' && $data_bukti_pembayaran?->status_verifikasi === 'menunggu')
-                    <form method="post" action="{{ route('pembayaran.verifikasi', $pesanan->id) }}">
+                    <form method="post" action="{{ route('pembayaran.verifikasi', $data_bukti_pembayaran->id) }}">
                         @csrf
                         <button class="btn btn-primary">Verifikasi</button>
                     </form>

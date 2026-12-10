@@ -95,7 +95,7 @@ class AlurJastipWiddaTest extends TestCase
 
         // UC-16
         $this->actingAs($jastiper)->get(route('pembayaran.buka', $pesanan->id))->assertOk()->assertSee('Mie Ayam');
-        $this->post(route('pembayaran.verifikasi', $pesanan->id))
+        $this->post(route('pembayaran.verifikasi', $pesanan->pembayaran()->latest('id')->value('id')))
             ->assertOk()->assertViewIs('dashboard-jastip.detail-jastip-pembeli')->assertSee($pembeli->name);
         $this->assertSame('diproses', $pesanan->fresh()->status);
         $this->assertSame('terverifikasi', $pesanan->pembayaran()->sole()->status_verifikasi);
@@ -110,15 +110,23 @@ class AlurJastipWiddaTest extends TestCase
         $this->get(route('pesanan.status', 'belum'))->assertDontSee('Keliling Keputih');
     }
 
-    public function test_uc16_menolak_verifikasi_tanpa_bukti_atau_oleh_orang_lain(): void
+    public function test_uc16_menolak_verifikasi_tidak_sah(): void
     {
-        $jastiper = User::factory()->create(['username' => 'jastiper']);
-        $pembeli = User::factory()->create(['username' => 'pembeli']);
-        $pesanan = $this->pesan($pembeli, $this->posting($jastiper));
+        [$jastiper, $pembeli, , $pesanan] = $this->siapVerifikasi();
+        $lama = $pesanan->pembayaran()->sole();
 
-        $this->actingAs($pembeli)->post(route('pembayaran.verifikasi', $pesanan->id))->assertNotFound();
-        $this->actingAs($jastiper)->post(route('pembayaran.verifikasi', $pesanan->id))->assertSessionHasErrors('verifikasi');
-        $this->assertSame('menunggu', $pesanan->fresh()->status);
+        // Bukan jastiper pemilik postingan, atau pembayaran tidak ada.
+        $this->actingAs($pembeli)->post(route('pembayaran.verifikasi', $lama->id))->assertNotFound();
+        $this->actingAs($jastiper)->post(route('pembayaran.verifikasi', 999))->assertNotFound();
+
+        // Bukti yang sudah digantikan bukti lebih baru tidak boleh diverifikasi.
+        $lama->replicate()->save();
+        $this->post(route('pembayaran.verifikasi', $lama->id))->assertSessionHasErrors('verifikasi');
+
+        // Pesanan batal juga ditolak.
+        $pesanan->update(['status' => 'batal']);
+        $this->post(route('pembayaran.verifikasi', $pesanan->pembayaran()->latest('id')->value('id')))->assertSessionHasErrors('verifikasi');
+        $this->assertSame('batal', $pesanan->fresh()->status);
     }
 
     private function isianTemplate(array $ubah = []): array
@@ -295,7 +303,7 @@ class AlurJastipWiddaTest extends TestCase
         [$jastiper, , , $pesanan] = $this->siapVerifikasi();
         \App\Models\Notifikasi::creating(fn () => throw new \RuntimeException('gagal buatan'));
 
-        $this->actingAs($jastiper)->post(route('pembayaran.verifikasi', $pesanan->id))->assertStatus(500);
+        $this->actingAs($jastiper)->post(route('pembayaran.verifikasi', $pesanan->pembayaran()->latest('id')->value('id')))->assertStatus(500);
 
         $this->assertSame('menunggu', $pesanan->fresh()->status);
         $this->assertSame('menunggu', $pesanan->pembayaran()->sole()->status_verifikasi);
@@ -305,9 +313,9 @@ class AlurJastipWiddaTest extends TestCase
     public function test_uc16_verifikasi_dua_kali_hanya_diproses_sekali(): void
     {
         [$jastiper, , , $pesanan] = $this->siapVerifikasi();
-        $this->actingAs($jastiper)->post(route('pembayaran.verifikasi', $pesanan->id))->assertOk();
+        $this->actingAs($jastiper)->post(route('pembayaran.verifikasi', $pesanan->pembayaran()->latest('id')->value('id')))->assertOk();
 
-        $this->post(route('pembayaran.verifikasi', $pesanan->id))->assertSessionHasErrors('verifikasi');
+        $this->post(route('pembayaran.verifikasi', $pesanan->pembayaran()->latest('id')->value('id')))->assertSessionHasErrors('verifikasi');
 
         $this->assertDatabaseCount('notifikasi', 1);
         $this->post(route('pembayaran.verifikasi', 999))->assertNotFound();

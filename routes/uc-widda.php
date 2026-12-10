@@ -36,8 +36,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/jastip', [JastipController::class, 'store'])->name('jastip.store');
 
     // UC-16
-    Route::get('/pesanan/{id_pesanan}/bukti-pembayaran', [PembayaranController::class, 'bukaBuktiPembayaran'])->whereNumber('id_pesanan')->name('pembayaran.buka');
+    Route::get('/pesanan/{id_pesanan}/bukti-pembayaran', [PembayaranController::class, 'show'])->whereNumber('id_pesanan')->name('pembayaran.buka');
     Route::get('/chat/pembeli/{id_pembeli}', [PembayaranController::class, 'hubungiPembeli'])->whereNumber('id_pembeli')->name('pembayaran.hubungi');
-    Route::post('/pesanan/{id_pesanan}/verifikasi', [PembayaranController::class, 'verifikasiPembayaran'])->whereNumber('id_pesanan')->name('pembayaran.verifikasi');
+    Route::post('/pembayaran/{id_pembayaran}/verifikasi', [PembayaranController::class, 'verifikasi'])->whereNumber('id_pembayaran')->name('pembayaran.verifikasi');
     Route::post('/dashboard/jastip/{id_jastip}/tutup', [JastipController::class, 'tutupJastip'])->whereNumber('id_jastip')->name('jastip.tutup');
 });

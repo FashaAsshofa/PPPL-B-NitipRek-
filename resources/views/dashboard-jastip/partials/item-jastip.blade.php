@@ -20,7 +20,7 @@
                 @if ($bayar->status_verifikasi === 'terverifikasi')
                     <span class="btn btn-primary" style="opacity:.6;pointer-events:none">Terverifikasi</span>
                 @else
-                    <form method="POST" action="{{ route('pembayaran.verifikasi', $pesanan->id) }}" style="display:inline">
+                    <form method="POST" action="{{ route('pembayaran.verifikasi', $bayar->id) }}" style="display:inline">
                         @csrf
                         <button type="submit" class="btn btn-primary">Verifikasi</button>
                     </form>

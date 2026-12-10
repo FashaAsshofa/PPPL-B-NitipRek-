@@ -18,7 +18,7 @@
                 <div class="buyer-row__actions">
                     @if ($pesanan->pembayaran->contains('status_verifikasi', 'menunggu'))
                         <a href="{{ route('pembayaran.buka', $pesanan->id) }}" class="btn btn-outline">Bukti Pembayaran</a>
-                        <form method="post" action="{{ route('pembayaran.verifikasi', $pesanan->id) }}">
+                        <form method="post" action="{{ route('pembayaran.verifikasi', $pesanan->pembayaran->sortByDesc('id')->first()->id) }}">
                             @csrf
                             <button class="btn btn-primary">Verifikasi</button>
                         </form>

@@ -46,11 +46,12 @@ class Pembayaran extends Model
             ->first();
     }
 
-    /** UC-16 (SD 5.1): ubah status verifikasi bukti pembayaran terbaru. */
-    public static function updateStatus(int $id_pesanan, string $status): bool
+    /** UC-16 (SD 4.1): ubah status verifikasi, mengembalikan id pesanannya. */
+    public static function updateStatus(int $id_pembayaran, string $status): int
     {
-        $pembayaran = static::getByPesanan($id_pesanan);
+        $pembayaran = static::findOrFail($id_pembayaran);
+        $pembayaran->update(['status_verifikasi' => $status]);
 
-        return $pembayaran !== null && $pembayaran->update(['status_verifikasi' => $status]);
+        return $pembayaran->pesanan_id;
     }
 }
