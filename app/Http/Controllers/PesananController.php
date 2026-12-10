@@ -124,6 +124,7 @@ class PesananController extends Controller
         $daftarPesanan = $jastip->pesanan()
             ->where('status', 'menunggu')
             ->with(['user', 'pembayaran', 'itemPesanan.itemJastip'])
+            ->whereDoesntHave('pembayaran', fn ($query) => $query->where('status_verifikasi', 'terverifikasi'))
             ->latest()
             ->get();
 

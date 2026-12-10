@@ -6,7 +6,7 @@
 @section('statis', true)
 
 @push('page-css')
-    @vite(['resources/css/pages/popup.css'])
+    @vite(['resources/css/pages/popup.css', 'resources/css/pages/pembayaran.css'])
 @endpush
 
 @section('content')
@@ -15,7 +15,10 @@
         @php
             $daftarMetode = $pesanan->postinganJastip->metodePembayaran;
         @endphp
-        <div class="overlay">
+        {{-- Halaman Pembayaran tetap tampil di belakang popup. --}}
+        @include('pesen-jastip.partials.bayar-jastip')
+
+        <div class="overlay overlay--atas">
             @include('components.pesan')
             <form class="sheet !pt-5 !pb-5" action="{{ route('pembayaran.store', $pesanan->id) }}" method="post" enctype="multipart/form-data">
                 @csrf

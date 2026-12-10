@@ -68,7 +68,7 @@ class DashboardJastipController extends Controller
     // ===== UC-08 (Aiman) =====
     private function getTerverifikasiByPostingan(int $id_jastip): Collection
     {
-        return Pesanan::with(['user', 'itemPesanan.itemJastip'])
+        return Pesanan::with(['user', 'alamatPengantaran', 'itemPesanan.itemJastip'])
             ->where('postingan_jastip_id', $id_jastip)
             ->whereHas('pembayaran', fn ($query) => $query->where('status_verifikasi', 'terverifikasi'))
             ->get();
