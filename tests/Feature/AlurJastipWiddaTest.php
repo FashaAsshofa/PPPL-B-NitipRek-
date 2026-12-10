@@ -36,17 +36,17 @@ class AlurJastipWiddaTest extends TestCase
         $this->actingAs($jastiper);
         $this->get(route('jastip.create'))->assertOk();
         $this->post(route('jastip.menu'), ['nama_produk' => 'Mie Ayam', 'harga' => 15000])
-            ->assertRedirectToRoute('jastip.create');
+            ->assertOk()->assertViewIs('tambah-jastip.tambah-titip')->assertSee('Mie Ayam');
         $this->post(route('jastip.validasi'), [
             'judul' => 'Keliling Keputih',
             'deskripsi' => 'Sambil beli makan',
             'lokasi' => ['Warung Keputih'],
             'ongkir' => 2000,
             'batas_waktu' => now()->addHours(3)->format('Y-m-d\TH:i'),
-        ])->assertRedirectToRoute('jastip.metode');
+        ])->assertOk()->assertViewIs('tambah-jastip.tambah-titip-2');
         $this->post(route('jastip.bank'), ['nama_bank' => 'BNI', 'no_rekening' => '123'])
-            ->assertRedirectToRoute('jastip.metode');
-        $this->post(route('jastip.store'))->assertRedirectToRoute('tambah-titip-3');
+            ->assertOk()->assertViewIs('tambah-jastip.tambah-titip-2')->assertSee('BNI');
+        $this->post(route('jastip.store'))->assertOk()->assertViewIs('tambah-jastip.tambah-titip-3');
 
         return PostinganJastip::sole();
     }
@@ -72,7 +72,7 @@ class AlurJastipWiddaTest extends TestCase
             'lokasi' => ['Kantin'],
             'ongkir' => 3000,
             'menu' => [['nama_produk' => 'Nasi Kuning', 'harga' => 10000]],
-        ])->assertRedirectToRoute('template.index');
+        ])->assertOk()->assertViewIs('dashboard-jastip.template-setting')->assertSee('Template Pagi');
 
         $template = $user->templateJastip()->sole();
         $this->get(route('template.show', $template->id))->assertSee('Nasi Kuning');
@@ -97,7 +97,8 @@ class AlurJastipWiddaTest extends TestCase
 
         // UC-16
         $this->actingAs($jastiper)->get(route('pembayaran.buka', $pesanan->id))->assertOk()->assertSee('Mie Ayam');
-        $this->post(route('pembayaran.verifikasi', $pesanan->id))->assertRedirectToRoute('dashboard.pembeli', $jastip->id);
+        $this->post(route('pembayaran.verifikasi', $pesanan->id))
+            ->assertOk()->assertViewIs('dashboard-jastip.detail-jastip-pembeli')->assertSee($pembeli->name);
         $this->assertSame('diproses', $pesanan->fresh()->status);
         $this->assertSame('terverifikasi', $pesanan->pembayaran()->sole()->status_verifikasi);
         $this->assertDatabaseHas('notifikasi', ['user_id' => $pembeli->id, 'pesanan_id' => $pesanan->id]);
@@ -120,5 +121,221 @@ class AlurJastipWiddaTest extends TestCase
         $this->actingAs($pembeli)->post(route('pembayaran.verifikasi', $pesanan->id))->assertNotFound();
         $this->actingAs($jastiper)->post(route('pembayaran.verifikasi', $pesanan->id))->assertSessionHasErrors('verifikasi');
         $this->assertSame('menunggu', $pesanan->fresh()->status);
+    }
+
+    private function isianTemplate(array $ubah = []): array
+    {
+        return $ubah + [
+            'judul' => 'Template Pagi',
+            'lokasi' => ['Kantin'],
+            'ongkir' => 3000,
+            'menu' => [['nama_produk' => 'Nasi Kuning', 'harga' => 10000]],
+        ];
+    }
+
+    private function siapVerifikasi(): array
+    {
+        $jastiper = User::factory()->create(['username' => 'jastiper']);
+        $pembeli = User::factory()->create(['username' => 'pembeli']);
+        $jastip = $this->posting($jastiper);
+        $pesanan = $this->pesan($pembeli, $jastip);
+        $this->post(route('pembayaran.store', $pesanan->id), ['bukti_bayar' => $this->gambar('bukti.png')]);
+
+        return [$jastiper, $pembeli, $jastip, $pesanan];
+    }
+
+    /** Isi draf UC-15 sampai tepat sebelum klik Lanjut di halaman metode pembayaran. */
+    private function isiDraf(User $jastiper): void
+    {
+        $this->actingAs($jastiper)->post(route('jastip.menu'), ['nama_produk' => 'Mie Ayam', 'harga' => 15000]);
+        $this->post(route('jastip.validasi'), [
+            'judul' => 'Keliling', 'deskripsi' => 'Buka', 'lokasi' => ['Keputih'], 'ongkir' => 2000,
+            'batas_waktu' => now()->addHours(3)->format('Y-m-d\TH:i'),
+        ])->assertOk();
+    }
+
+    public function test_halaman_uc13_sampai_uc16_memerlukan_login(): void
+    {
+        foreach (['pesanan.index', 'template.index', 'template.create', 'jastip.create'] as $rute) {
+            $this->get(route($rute))->assertRedirectToRoute('login');
+        }
+        $this->post(route('pembayaran.verifikasi', 1))->assertRedirectToRoute('login');
+    }
+
+    public function test_uc13_hanya_menampilkan_pesanan_sendiri_dan_sesuai_tab(): void
+    {
+        [, $pembeli, , $pesanan] = $this->siapVerifikasi();
+
+        $this->actingAs($pembeli)->get(route('pesanan.index'))
+            ->assertOk()->assertViewHas('list_pesanan', fn ($list) => $list->pluck('id')->all() === [$pesanan->id]);
+        $this->get(route('pesanan.status', 'belum'))->assertViewHas('list_pesanan', fn ($list) => $list->count() === 1);
+        foreach (['proses', 'selesai', 'batal', 'tidak-ada'] as $tab) {
+            $this->get(route('pesanan.status', $tab))->assertOk()->assertViewHas('list_pesanan', fn ($list) => $list->isEmpty());
+        }
+
+        $this->actingAs(User::factory()->create(['username' => 'lain']))->get(route('pesanan.index'))
+            ->assertViewHas('list_pesanan', fn ($list) => $list->isEmpty());
+    }
+
+    public function test_uc14_input_tidak_valid_tidak_menyimpan_apa_pun(): void
+    {
+        $this->actingAs(User::factory()->create(['username' => 'jastiper']))
+            ->from(route('template.create'))
+            ->post(route('template.store'), $this->isianTemplate(['menu' => []]))
+            ->assertRedirect(route('template.create'))->assertSessionHasErrors('menu');
+
+        $this->assertDatabaseCount('template_jastip', 0);
+    }
+
+    public function test_uc14_rollback_bila_menu_gagal_disimpan(): void
+    {
+        \App\Models\ItemTemplateJastip::creating(fn () => throw new \RuntimeException('gagal buatan'));
+
+        $this->actingAs(User::factory()->create(['username' => 'jastiper']))
+            ->post(route('template.store'), $this->isianTemplate())->assertStatus(500);
+
+        $this->assertDatabaseCount('template_jastip', 0);
+        $this->assertDatabaseCount('lokasi_template_jastip', 0);
+        $this->assertDatabaseCount('item_template_jastip', 0);
+    }
+
+    public function test_uc14_kirim_ulang_form_yang_sama_tidak_menggandakan_template(): void
+    {
+        $this->actingAs(User::factory()->create(['username' => 'jastiper']));
+        $isian = $this->isianTemplate(['form_token' => 'abc']);
+
+        $this->post(route('template.store'), $isian)->assertOk();
+        $this->post(route('template.store'), $isian)->assertOk();
+
+        $this->assertDatabaseCount('template_jastip', 1);
+    }
+
+    public function test_uc14_edit_dan_hapus_template(): void
+    {
+        $user = User::factory()->create(['username' => 'jastiper']);
+        $this->actingAs($user)->post(route('template.store'), $this->isianTemplate());
+        $template = $user->templateJastip()->sole();
+
+        $this->put(route('template.update', $template->id), $this->isianTemplate([
+            'judul' => 'Template Sore',
+            'menu' => [['nama_produk' => 'Soto', 'harga' => 12000]],
+        ]))->assertRedirectToRoute('template.index');
+        $this->assertSame('Template Sore', $template->fresh()->judul);
+        $this->assertSame(['Soto'], $template->itemTemplateJastip()->pluck('nama_item')->all());
+        $this->assertSame(['Kantin'], $template->lokasiTemplateJastip()->pluck('nama_lokasi')->all());
+
+        $this->delete(route('template.destroy', $template->id))->assertRedirectToRoute('template.index');
+        $this->assertDatabaseCount('template_jastip', 0);
+        $this->assertDatabaseCount('item_template_jastip', 0);
+    }
+
+    public function test_uc15_menyimpan_semua_data_postingan(): void
+    {
+        $jastip = $this->posting(User::factory()->create(['username' => 'jastiper']));
+
+        $this->assertSame('buka', $jastip->status_jastip);
+        $this->assertSame(['Mie Ayam'], $jastip->itemJastip()->pluck('nama_item')->all());
+        $this->assertSame(['Warung Keputih'], $jastip->lokasiPostinganJastip()->pluck('nama_lokasi')->all());
+        $this->assertSame(['BNI - 123'], $jastip->metodePembayaran()->pluck('nomor_rekening')->all());
+    }
+
+    public function test_uc15_unggah_qris_dan_template_milik_orang_lain(): void
+    {
+        $jastiper = User::factory()->create(['username' => 'jastiper']);
+        $this->isiDraf($jastiper);
+        $this->post(route('jastip.qris'), ['gambar_qris' => $this->gambar('qris.png')])
+            ->assertOk()->assertViewIs('tambah-jastip.tambah-titip-2-qris');
+
+        $this->post(route('template.store'), $this->isianTemplate());
+        $template = $jastiper->templateJastip()->sole();
+        $this->actingAs(User::factory()->create(['username' => 'lain']))
+            ->get(route('jastip.template', $template->id))->assertNotFound();
+        $this->get(route('jastip.template', 999))->assertNotFound();
+    }
+
+    public function test_uc15_input_gagal_diarahkan_ke_halaman_get(): void
+    {
+        $this->actingAs(User::factory()->create(['username' => 'jastiper']));
+
+        $this->post(route('jastip.menu'), ['nama_produk' => '', 'harga' => ''])
+            ->assertRedirectToRoute('jastip.create')->assertSessionHasErrors('nama_produk');
+        $this->post(route('jastip.validasi'), [])
+            ->assertRedirectToRoute('jastip.create')->assertSessionHasErrors(['judul', 'menu']);
+        $this->post(route('jastip.qris'), [])
+            ->assertRedirectToRoute('jastip.metode')->assertSessionHasErrors('gambar_qris');
+        $this->post(route('jastip.bank'), [])
+            ->assertRedirectToRoute('jastip.metode')->assertSessionHasErrors('nama_bank');
+        $this->post(route('jastip.store'))->assertRedirectToRoute('jastip.create');
+
+        $this->assertDatabaseCount('postingan_jastip', 0);
+    }
+
+    public function test_uc15_tanpa_metode_pembayaran_tidak_tersimpan(): void
+    {
+        $this->isiDraf(User::factory()->create(['username' => 'jastiper']));
+
+        $this->post(route('jastip.store'))
+            ->assertRedirectToRoute('jastip.metode')->assertSessionHasErrors('list_metode');
+        $this->assertDatabaseCount('postingan_jastip', 0);
+    }
+
+    public function test_uc15_rollback_bila_metode_pembayaran_gagal_disimpan(): void
+    {
+        $this->isiDraf(User::factory()->create(['username' => 'jastiper']));
+        $this->post(route('jastip.bank'), ['nama_bank' => 'BNI', 'no_rekening' => '123']);
+        \App\Models\MetodePembayaran::creating(fn () => throw new \RuntimeException('gagal buatan'));
+
+        $this->post(route('jastip.store'))->assertStatus(500);
+
+        foreach (['postingan_jastip', 'lokasi_postingan_jastip', 'item_jastip', 'metode_pembayaran'] as $tabel) {
+            $this->assertDatabaseCount($tabel, 0);
+        }
+    }
+
+    public function test_uc16_rollback_bila_notifikasi_gagal(): void
+    {
+        [$jastiper, , , $pesanan] = $this->siapVerifikasi();
+        \App\Models\Notifikasi::creating(fn () => throw new \RuntimeException('gagal buatan'));
+
+        $this->actingAs($jastiper)->post(route('pembayaran.verifikasi', $pesanan->id))->assertStatus(500);
+
+        $this->assertSame('menunggu', $pesanan->fresh()->status);
+        $this->assertSame('menunggu', $pesanan->pembayaran()->sole()->status_verifikasi);
+        $this->assertDatabaseCount('notifikasi', 0);
+    }
+
+    public function test_uc16_verifikasi_dua_kali_hanya_diproses_sekali(): void
+    {
+        [$jastiper, , , $pesanan] = $this->siapVerifikasi();
+        $this->actingAs($jastiper)->post(route('pembayaran.verifikasi', $pesanan->id))->assertOk();
+
+        $this->post(route('pembayaran.verifikasi', $pesanan->id))->assertSessionHasErrors('verifikasi');
+
+        $this->assertDatabaseCount('notifikasi', 1);
+        $this->post(route('pembayaran.verifikasi', 999))->assertNotFound();
+    }
+
+    public function test_uc16_popup_bukti_dan_hubungi_pembeli(): void
+    {
+        [$jastiper, $pembeli, , $pesanan] = $this->siapVerifikasi();
+
+        $this->actingAs($jastiper)->get(route('pembayaran.buka', $pesanan->id))
+            ->assertOk()->assertViewHas('data_bukti_pembayaran', fn ($b) => $b->pesanan_id === $pesanan->id);
+        $this->get(route('pembayaran.hubungi', $pembeli->id))->assertOk()->assertSee($pembeli->name);
+        $this->get(route('pembayaran.hubungi', $jastiper->id))->assertNotFound();
+        $this->actingAs($pembeli)->get(route('pembayaran.buka', $pesanan->id))->assertNotFound();
+    }
+
+    public function test_create_eloquent_biasa_tetap_berlaku_pada_model_yang_ditambah_signature(): void
+    {
+        $user = User::factory()->create(['username' => 'jastiper']);
+
+        $postingan = PostinganJastip::create(['user_id' => $user->id, 'judul' => 'A', 'deskripsi' => 'B', 'deadline' => now()]);
+        $template = \App\Models\TemplateJastip::create(['user_id' => $user->id, 'judul' => 'T']);
+        $notifikasi = \App\Models\Notifikasi::create(['user_id' => $user->id, 'judul' => 'J', 'pesan' => 'P', 'tipe' => 'x']);
+
+        $this->assertInstanceOf(PostinganJastip::class, $postingan);
+        $this->assertInstanceOf(\App\Models\TemplateJastip::class, $template);
+        $this->assertInstanceOf(\App\Models\Notifikasi::class, $notifikasi);
     }
 }

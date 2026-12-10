@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Pesanan;
 use App\Models\PostinganJastip;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -135,12 +136,9 @@ class PesananController extends Controller
     // ===== UC-13 (Widda) =====
     public function index(): View
     {
-        $daftarPesanan = Auth::user()->pesanan()
-            ->with(['postinganJastip.user', 'itemPesanan.itemJastip', 'pembayaran'])
-            ->latest('tgl_pesan')
-            ->get();
+        $list_pesanan = Pesanan::getByPembeli(Auth::id());
 
-        return view('pesanan.riwayat', ['daftarPesanan' => $daftarPesanan]);
+        return view('pesanan.riwayat', ['list_pesanan' => $list_pesanan]);
     }
 
     // ===== UC-13 (Widda) =====
@@ -149,13 +147,9 @@ class PesananController extends Controller
         // Tab di UI: belum, proses, selesai, batal. Nilai di database: menunggu, diproses, selesai, batal.
         $statusDatabase = ['belum' => 'menunggu', 'proses' => 'diproses'][$status] ?? $status;
 
-        $daftarPesanan = Auth::user()->pesanan()
-            ->where('status', $statusDatabase)
-            ->with(['postinganJastip.user', 'itemPesanan.itemJastip', 'pembayaran'])
-            ->latest('tgl_pesan')
-            ->get();
+        $list_pesanan = Pesanan::getByPembeliStatus(Auth::id(), $statusDatabase);
 
-        return view('pesanan.riwayat', ['daftarPesanan' => $daftarPesanan, 'status' => $status]);
+        return view('pesanan.riwayat', ['list_pesanan' => $list_pesanan, 'status' => $status]);
     }
 
     // ===== UC-10: tombol "Cancel Pembelian" =====

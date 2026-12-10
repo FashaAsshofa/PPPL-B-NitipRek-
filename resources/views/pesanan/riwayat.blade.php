@@ -11,7 +11,7 @@
     <a href="{{ route('pesanan.status', $kunci) }}" aria-current="{{ ($status ?? null) === $kunci ? 'page' : 'false' }}">{{ $label }}</a>
 @endforeach
 </nav>
-@forelse ($daftarPesanan as $pesanan)
+@forelse ($list_pesanan as $pesanan)
     @php
         $menungguVerifikasi = $pesanan->pembayaran->contains('status_verifikasi', 'menunggu');
         [$labelStatus, $warna] = match ($pesanan->status) {

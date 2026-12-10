@@ -21,6 +21,7 @@
           action="{{ $template ? route('template.update', $template->id) : route('template.store') }}">
         @csrf
         @if ($template) @method('PUT') @endif
+        <input type="hidden" name="form_token" value="{{ \Illuminate\Support\Str::uuid() }}">
 
         <input type="text" name="judul" class="form-title" placeholder="Tambahkan judul...." value="{{ old('judul', $template?->judul) }}" required>
         <div class="form-sep"></div>

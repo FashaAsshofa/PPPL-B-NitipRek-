@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -73,5 +74,34 @@ class PostinganJastip extends Model
     public function pesanan(): HasMany
     {
         return $this->hasMany(Pesanan::class, 'postingan_jastip_id');
+    }
+
+
+    /**
+     * UC-15 (SD 7.1.1.2.1): create(id_akun, data_postingan) mengembalikan id jastip.
+     * Pemanggilan Eloquent biasa create([...]) tetap berlaku.
+     */
+    public static function create(array|int $id_akun = [], ?array $data_postingan = null): int|PostinganJastip
+    {
+        if (is_array($id_akun)) {
+            return static::query()->create($id_akun);
+        }
+
+        $postingan = static::query()->create([
+            'user_id' => $id_akun,
+            'judul' => $data_postingan['judul'],
+            'deskripsi' => $data_postingan['deskripsi'],
+            'foto' => $data_postingan['foto'] ?? null,
+            'deadline' => Carbon::parse($data_postingan['batas_waktu']),
+            'biaya_jasa' => $data_postingan['ongkir'],
+            'status_jastip' => 'buka',
+            'tag' => $data_postingan['tag'] ?? null,
+        ]);
+
+        $postingan->lokasiPostinganJastip()->createMany(
+            array_map(fn ($nama) => ['nama_lokasi' => $nama], array_values($data_postingan['lokasi']))
+        );
+
+        return $postingan->id;
     }
 }

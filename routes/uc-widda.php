@@ -35,9 +35,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/jastip/qris', [JastipController::class, 'unggahQris'])->name('jastip.qris');
     Route::post('/jastip/bank', [JastipController::class, 'tambahBankEwallet'])->name('jastip.bank');
     Route::post('/jastip', [JastipController::class, 'validasiMetodePembayaran'])->name('jastip.store');
-    Route::get('/jastip/validasi', [JastipController::class, 'tampilkanMetodePembayaran']);
-Route::get('/jastip/qris', [JastipController::class, 'tampilkanMetodePembayaran']);
-Route::get('/jastip/bank', [JastipController::class, 'tampilkanMetodePembayaran']);
 
     // UC-16
     Route::get('/pesanan/{id_pesanan}/bukti-pembayaran', [PembayaranController::class, 'bukaBuktiPembayaran'])->whereNumber('id_pesanan')->name('pembayaran.buka');

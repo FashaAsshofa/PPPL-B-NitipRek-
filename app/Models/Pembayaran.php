@@ -35,4 +35,22 @@ class Pembayaran extends Model
     {
         return $this->belongsTo(MetodePembayaran::class, 'metode_pembayaran_id');
     }
+
+
+    /** UC-16 (SD 1.1.1.1): bukti pembayaran terbaru sebuah pesanan. */
+    public static function getByPesanan(int $id_pesanan): ?Pembayaran
+    {
+        return static::with('metodePembayaran')
+            ->where('pesanan_id', $id_pesanan)
+            ->latest('id')
+            ->first();
+    }
+
+    /** UC-16 (SD 5.1): ubah status verifikasi bukti pembayaran terbaru. */
+    public static function updateStatus(int $id_pesanan, string $status): bool
+    {
+        $pembayaran = static::getByPesanan($id_pesanan);
+
+        return $pembayaran !== null && $pembayaran->update(['status_verifikasi' => $status]);
+    }
 }

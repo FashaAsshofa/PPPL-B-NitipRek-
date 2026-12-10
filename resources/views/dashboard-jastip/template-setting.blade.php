@@ -12,7 +12,7 @@
     @include('components.pesan')
 
     <main class="template-list">
-        @forelse ($daftarTemplate as $template)
+        @forelse ($list_template as $template)
             <a href="{{ route('template.show', $template->id) }}" class="jastip-card">
                 <span class="jastip-card__title">{{ $template->judul }}</span>
                 <span class="jastip-card__time">{{ $template->updated_at->locale('id')->diffForHumans() }}</span>

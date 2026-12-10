@@ -48,3 +48,9 @@
 @section('bottom')
     @include('dashboard-jastip.partials.tabs-detail', ['active' => 'pembeli'])
 @endsection
+
+@isset($urlHalaman)
+    @push('scripts')
+        <script>history.replaceState(null, '', @json($urlHalaman));</script>
+    @endpush
+@endisset

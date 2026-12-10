@@ -15,12 +15,9 @@ class TemplateJastipController extends Controller
     // ===== UC-14 (Widda) =====
     public function index(): View
     {
-        $daftarTemplate = Auth::user()->templateJastip()
-            ->with(['lokasiTemplateJastip', 'itemTemplateJastip'])
-            ->latest()
-            ->get();
+        $list_template = TemplateJastip::getBySeller(Auth::id());
 
-        return view('dashboard-jastip.template-setting', ['daftarTemplate' => $daftarTemplate]);
+        return view('dashboard-jastip.template-setting', ['list_template' => $list_template]);
     }
 
     // ===== UC-14 (Widda) =====
@@ -30,9 +27,15 @@ class TemplateJastipController extends Controller
     }
 
     // ===== UC-14 (Widda) =====
-    public function validasiDataTemplate(Request $request, ?int $id_template = null): RedirectResponse
+    public function validasiDataTemplate(Request $request, ?int $id_template = null): View|RedirectResponse
     {
         $template = $id_template ? $this->templateMilikSaya($id_template) : null;
+
+        // Muat ulang halaman hasil simpan mengirim ulang form yang sama: jangan simpan dua kali.
+        $token = $request->input('form_token');
+        if (! $template && $token && session()->has("template_token.$token")) {
+            return $this->index();
+        }
 
         $dataValid = $request->validate([
             'judul' => ['required', 'string', 'max:255'],
@@ -54,38 +57,37 @@ class TemplateJastipController extends Controller
 
         $this->simpanTemplate($data_template, $menu, $template);
 
-        return redirect()->route('template.index')->with('status', 'Template tersimpan.');
+        // Edit template (di luar sequence diagram) memakai PUT, jadi diarahkan kembali ke daftar.
+        if ($template) {
+            return redirect()->route('template.index')->with('status', 'Template tersimpan.');
+        }
+
+        if ($token) {
+            session()->put("template_token.$token", true);
+        }
+        session()->now('status', 'Template tersimpan.');
+
+        return $this->index();
     }
 
     // ===== UC-14 (Widda) =====
     private function simpanTemplate(array $data_template, array $menu, ?TemplateJastip $template = null): bool
     {
         DB::transaction(function () use ($data_template, $menu, $template) {
-            $template ??= new TemplateJastip(['user_id' => Auth::id()]);
+            if ($template === null) {
+                $id_template = TemplateJastip::create(Auth::id(), $data_template);
+            } else {
+                // Edit: data diperbarui, lokasi dan menu lama diganti dengan isian terbaru.
+                $template->update(Arr::except($data_template, ['lokasi']));
+                $template->lokasiTemplateJastip()->delete();
+                $template->itemTemplateJastip()->delete();
+                $template->lokasiTemplateJastip()->createMany(
+                    array_map(fn ($nama) => ['nama_lokasi' => $nama], array_values($data_template['lokasi']))
+                );
+                $id_template = $template->id;
+            }
 
-            $template->fill([
-                'judul' => $data_template['judul'],
-                'deskripsi' => $data_template['deskripsi'] ?? null,
-                'ongkir' => $data_template['ongkir'],
-                'foto' => $data_template['foto'] ?? null,
-                'batas_waktu' => $data_template['batas_waktu'] ?? null,
-                'tag' => $data_template['tag'] ?? null,
-            ])->save();
-
-            // Saat edit, lokasi dan menu lama diganti dengan isian terbaru.
-            $template->lokasiTemplateJastip()->delete();
-            $template->itemTemplateJastip()->delete();
-
-            $template->lokasiTemplateJastip()->createMany(
-                array_map(fn ($nama) => ['nama_lokasi' => $nama], array_values($data_template['lokasi']))
-            );
-
-            $template->itemTemplateJastip()->createMany(
-                array_map(fn ($item) => [
-                    'nama_item' => $item['nama_produk'],
-                    'harga' => $item['harga'],
-                ], $menu)
-            );
+            TemplateJastip::createMany($id_template, $menu);
         });
 
         return true;
