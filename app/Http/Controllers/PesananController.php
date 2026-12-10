@@ -142,7 +142,7 @@ class PesananController extends Controller
     }
 
     // ===== UC-13 (Widda) =====
-    public function filterPesananPerStatus(string $status): View
+    public function filterStatus(string $status): View
     {
         // Tab di UI: belum, proses, selesai, batal. Nilai di database: menunggu, diproses, selesai, batal.
         $statusDatabase = ['belum' => 'menunggu', 'proses' => 'diproses'][$status] ?? $status;

@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth')->group(function () {
     // UC-13
     Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
-    Route::get('/pesanan/status/{status}', [PesananController::class, 'filterPesananPerStatus'])->name('pesanan.status');
+    Route::get('/pesanan/status/{status}', [PesananController::class, 'filterStatus'])->name('pesanan.status');
 
     // UC-14
     Route::get('/template', [TemplateJastipController::class, 'index'])->name('template.index');
