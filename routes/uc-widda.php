@@ -27,14 +27,13 @@ Route::middleware('auth')->group(function () {
     Route::put('/template/{id_template}', [TemplateJastipController::class, 'update'])->whereNumber('id_template')->name('template.update');
     Route::delete('/template/{id_template}', [TemplateJastipController::class, 'hapusTemplate'])->whereNumber('id_template')->name('template.destroy');
     // UC-15
-    Route::get('/jastip/pembayaran', [JastipController::class, 'tampilkanMetodePembayaran'])->name('jastip.metode');
-    Route::get('/jastip/buat', [JastipController::class, 'bukaFormBuatTitipan'])->name('jastip.create');
-    Route::get('/jastip/template/{id_template}', [JastipController::class, 'terapkanTemplateJastip'])->whereNumber('id_template')->name('jastip.template');
-    Route::post('/jastip/menu', [JastipController::class, 'tambahMenuJastip'])->name('jastip.menu');
-    Route::post('/jastip/validasi', [JastipController::class, 'validasiDataPostingan'])->name('jastip.validasi');
+    // Alamat lama halaman metode pembayaran (masih dirujuk routes/nitiprek-ui.php).
+    Route::redirect('/jastip/pembayaran', '/jastip/buat');
+    Route::get('/jastip/buat', [JastipController::class, 'create'])->name('jastip.create');
+    Route::get('/jastip/template/{id_template}', [JastipController::class, 'terapkanTemplate'])->whereNumber('id_template')->name('jastip.template');
+    Route::post('/jastip/validasi', [JastipController::class, 'validasiTitipan'])->name('jastip.validasi');
     Route::post('/jastip/qris', [JastipController::class, 'unggahQris'])->name('jastip.qris');
-    Route::post('/jastip/bank', [JastipController::class, 'tambahBankEwallet'])->name('jastip.bank');
-    Route::post('/jastip', [JastipController::class, 'validasiMetodePembayaran'])->name('jastip.store');
+    Route::post('/jastip', [JastipController::class, 'store'])->name('jastip.store');
 
     // UC-16
     Route::get('/pesanan/{id_pesanan}/bukti-pembayaran', [PembayaranController::class, 'bukaBuktiPembayaran'])->whereNumber('id_pesanan')->name('pembayaran.buka');

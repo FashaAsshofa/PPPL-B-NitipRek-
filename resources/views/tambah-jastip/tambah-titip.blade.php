@@ -24,19 +24,25 @@
         <textarea name="deskripsi" class="form-desc !h-[90px]" placeholder="Tambahkan deskripsi...." required>{{ $nilai('deskripsi') }}</textarea>
 
         <div class="form-sep"></div>
-        @foreach ($menu as $i => $item)
-            <div class="form-row"><div class="field-row form-row--filled">
-                <span>{{ $item['nama_produk'] }}</span>
-                <span>@include('components.rupiah', ['nilai' => $item['harga']])
-                    <button class="ml-2 text-danger" name="hapus_menu" value="{{ $i }}" formaction="{{ route('jastip.menu') }}" formnovalidate aria-label="Hapus {{ $item['nama_produk'] }}">✕</button>
-                </span>
-            </div></div>
-        @endforeach
-        <div class="form-pair">
-            <input name="nama_produk" class="form-input" placeholder="Tambahkan menu" value="{{ old('nama_produk') }}">
-            <input name="harga" class="form-input form-input--harga" type="number" min="0" placeholder="Harga">
-            <button class="form-plus" formaction="{{ route('jastip.menu') }}" formnovalidate aria-label="Tambah menu">@include('components.icon', ['name' => 'plus', 'class' => 'size-[15px]'])</button>
+        <div id="daftar-menu">
+            @foreach (array_values(old('menu', $menu) ?: [[]]) as $i => $item)
+                <div class="form-pair">
+                    <input name="menu[{{ $i }}][nama_produk]" class="form-input" placeholder="Nama menu" value="{{ $item['nama_produk'] ?? '' }}" required>
+                    <input name="menu[{{ $i }}][harga]" class="form-input form-input--harga" type="number" min="0" placeholder="Harga" value="{{ $item['harga'] ?? '' }}" required>
+                    <button type="button" class="text-danger" aria-label="Hapus menu" onclick="this.parentElement.remove()">✕</button>
+                </div>
+            @endforeach
         </div>
+        <template id="baris-menu">
+            <div class="form-pair">
+                <input name="menu[__i__][nama_produk]" class="form-input" placeholder="Nama menu" required>
+                <input name="menu[__i__][harga]" class="form-input form-input--harga" type="number" min="0" placeholder="Harga" required>
+                <button type="button" class="text-danger" aria-label="Hapus menu" onclick="this.parentElement.remove()">✕</button>
+            </div>
+        </template>
+        <button type="button" class="field-row field-row--hint form-row" onclick="tambahBarisMenu()">
+            <span>Tambahkan menu</span>@include('components.icon', ['name' => 'plus', 'class' => 'field-row__plus size-[15px]'])
+        </button>
 
         <div class="form-sep"></div>
         <div data-daftar="lokasi">
@@ -75,3 +81,13 @@
         <form method="dialog"><button class="btn btn-soft">Tutup</button></form>
     </dialog>
 @endsection
+
+@push('scripts')
+    <script>
+        // UC-15 (SD 3.1): tambah satu baris menu di halaman.
+        function tambahBarisMenu() {
+            const isi = document.querySelector('#baris-menu').innerHTML.replaceAll('__i__', Date.now());
+            document.querySelector('#daftar-menu').insertAdjacentHTML('beforeend', isi);
+        }
+    </script>
+@endpush

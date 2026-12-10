@@ -35,18 +35,16 @@ class AlurJastipWiddaTest extends TestCase
     {
         $this->actingAs($jastiper);
         $this->get(route('jastip.create'))->assertOk();
-        $this->post(route('jastip.menu'), ['nama_produk' => 'Mie Ayam', 'harga' => 15000])
-            ->assertOk()->assertViewIs('tambah-jastip.tambah-titip')->assertSee('Mie Ayam');
         $this->post(route('jastip.validasi'), [
             'judul' => 'Keliling Keputih',
             'deskripsi' => 'Sambil beli makan',
             'lokasi' => ['Warung Keputih'],
             'ongkir' => 2000,
             'batas_waktu' => now()->addHours(3)->format('Y-m-d\TH:i'),
+            'menu' => [['nama_produk' => 'Mie Ayam', 'harga' => 15000]],
         ])->assertOk()->assertViewIs('tambah-jastip.tambah-titip-2');
-        $this->post(route('jastip.bank'), ['nama_bank' => 'BNI', 'no_rekening' => '123'])
-            ->assertOk()->assertViewIs('tambah-jastip.tambah-titip-2')->assertSee('BNI');
-        $this->post(route('jastip.store'))->assertOk()->assertViewIs('tambah-jastip.tambah-titip-3');
+        $this->post(route('jastip.store'), ['metode' => [['nama_bank' => 'BNI', 'no_rekening' => '123']]])
+            ->assertOk()->assertViewIs('tambah-jastip.tambah-titip-3');
 
         return PostinganJastip::sole();
     }
@@ -147,8 +145,8 @@ class AlurJastipWiddaTest extends TestCase
     /** Isi draf UC-15 sampai tepat sebelum klik Lanjut di halaman metode pembayaran. */
     private function isiDraf(User $jastiper): void
     {
-        $this->actingAs($jastiper)->post(route('jastip.menu'), ['nama_produk' => 'Mie Ayam', 'harga' => 15000]);
-        $this->post(route('jastip.validasi'), [
+        $this->actingAs($jastiper)->post(route('jastip.validasi'), [
+            'menu' => [['nama_produk' => 'Mie Ayam', 'harga' => 15000]],
             'judul' => 'Keliling', 'deskripsi' => 'Buka', 'lokasi' => ['Keputih'], 'ongkir' => 2000,
             'batas_waktu' => now()->addHours(3)->format('Y-m-d\TH:i'),
         ])->assertOk();
@@ -243,8 +241,8 @@ class AlurJastipWiddaTest extends TestCase
     {
         $jastiper = User::factory()->create(['username' => 'jastiper']);
         $this->isiDraf($jastiper);
-        $this->post(route('jastip.qris'), ['gambar_qris' => $this->gambar('qris.png')])
-            ->assertOk()->assertViewIs('tambah-jastip.tambah-titip-2-qris');
+        $this->post(route('jastip.qris'), ['file_qris' => $this->gambar('qris.png'), 'metode' => [['nama_bank' => 'BNI', 'no_rekening' => '123']]])
+            ->assertOk()->assertViewIs('tambah-jastip.tambah-titip-2-qris')->assertSee('BNI');
 
         $this->post(route('template.store'), $this->isianTemplate());
         $template = $jastiper->templateJastip()->sole();
@@ -253,19 +251,20 @@ class AlurJastipWiddaTest extends TestCase
         $this->get(route('jastip.template', 999))->assertNotFound();
     }
 
-    public function test_uc15_input_gagal_diarahkan_ke_halaman_get(): void
+    public function test_uc15_input_gagal_menampilkan_kembali_halamannya(): void
     {
-        $this->actingAs(User::factory()->create(['username' => 'jastiper']));
+        $jastiper = User::factory()->create(['username' => 'jastiper']);
+        $this->actingAs($jastiper);
 
-        $this->post(route('jastip.menu'), ['nama_produk' => '', 'harga' => ''])
-            ->assertRedirectToRoute('jastip.create')->assertSessionHasErrors('nama_produk');
-        $this->post(route('jastip.validasi'), [])
-            ->assertRedirectToRoute('jastip.create')->assertSessionHasErrors(['judul', 'menu']);
-        $this->post(route('jastip.qris'), [])
-            ->assertRedirectToRoute('jastip.metode')->assertSessionHasErrors('gambar_qris');
-        $this->post(route('jastip.bank'), [])
-            ->assertRedirectToRoute('jastip.metode')->assertSessionHasErrors('nama_bank');
+        $this->post(route('jastip.validasi'), ['judul' => 'Judul Tersisa'])
+            ->assertOk()->assertViewIs('tambah-jastip.tambah-titip')->assertSee('Judul Tersisa')
+            ->assertViewHas('errors', fn ($errors) => $errors->has('menu'));
+        $this->post(route('jastip.qris'), [])->assertRedirectToRoute('jastip.create');
         $this->post(route('jastip.store'))->assertRedirectToRoute('jastip.create');
+
+        $this->isiDraf($jastiper);
+        $this->post(route('jastip.qris'), [])
+            ->assertViewIs('tambah-jastip.tambah-titip-2')->assertViewHas('errors', fn ($errors) => $errors->has('file_qris'));
 
         $this->assertDatabaseCount('postingan_jastip', 0);
     }
@@ -275,17 +274,16 @@ class AlurJastipWiddaTest extends TestCase
         $this->isiDraf(User::factory()->create(['username' => 'jastiper']));
 
         $this->post(route('jastip.store'))
-            ->assertRedirectToRoute('jastip.metode')->assertSessionHasErrors('list_metode');
+            ->assertViewIs('tambah-jastip.tambah-titip-2')->assertViewHas('errors', fn ($errors) => $errors->has('metode'));
         $this->assertDatabaseCount('postingan_jastip', 0);
     }
 
     public function test_uc15_rollback_bila_metode_pembayaran_gagal_disimpan(): void
     {
         $this->isiDraf(User::factory()->create(['username' => 'jastiper']));
-        $this->post(route('jastip.bank'), ['nama_bank' => 'BNI', 'no_rekening' => '123']);
         \App\Models\MetodePembayaran::creating(fn () => throw new \RuntimeException('gagal buatan'));
 
-        $this->post(route('jastip.store'))->assertStatus(500);
+        $this->post(route('jastip.store'), ['metode' => [['nama_bank' => 'BNI', 'no_rekening' => '123']]])->assertStatus(500);
 
         foreach (['postingan_jastip', 'lokasi_postingan_jastip', 'item_jastip', 'metode_pembayaran'] as $tabel) {
             $this->assertDatabaseCount($tabel, 0);

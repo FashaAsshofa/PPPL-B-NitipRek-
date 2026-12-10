@@ -8,6 +8,7 @@ use App\Models\PostinganJastip;
 use App\Models\TemplateJastip;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -73,12 +74,9 @@ class JastipController extends Controller
     }
 
     // ===== UC-15 (Widda) =====
-    public function bukaFormBuatTitipan(): View
+    public function create(): View
     {
-        // Draf dikosongkan saat form dibuka baru. Draf tetap ada setelah validasi gagal.
-        if (! session()->hasOldInput()) {
-            session()->forget(['jastip_menu', 'jastip_data_postingan', 'jastip_list_metode', 'jastip_foto']);
-        }
+        session()->forget(['jastip_menu', 'jastip_data_postingan', 'jastip_qris', 'jastip_foto']);
 
         return $this->tampilkanForm();
     }
@@ -93,7 +91,7 @@ class JastipController extends Controller
     }
 
     // ===== UC-15 (Widda) =====
-    public function terapkanTemplateJastip(int $id_template): View
+    public function terapkanTemplate(int $id_template): View
     {
         $data_template = TemplateJastip::find($id_template);
 
@@ -124,33 +122,7 @@ class JastipController extends Controller
     }
 
     // ===== UC-15 (Widda) =====
-    public function tambahMenuJastip(Request $request): View|RedirectResponse
-    {
-        $isian = $request->except(['_token', 'foto', 'nama_produk', 'harga', 'hapus_menu']);
-        $menu = session('jastip_menu', []);
-
-        if ($request->has('hapus_menu')) {
-            unset($menu[(int) $request->input('hapus_menu')]);
-        } else {
-            $validator = Validator::make($request->all(), [
-                'nama_produk' => ['required', 'string', 'max:255'],
-                'harga' => ['required', 'numeric', 'min:0'],
-            ]);
-
-            if ($validator->fails()) {
-                return redirect()->route('jastip.create')->withInput($isian)->withErrors($validator);
-            }
-
-            $menu[] = $validator->validated();
-        }
-
-        session(['jastip_menu' => array_values($menu)]);
-
-        return $this->tampilkanForm($isian);
-    }
-
-    // ===== UC-15 (Widda) =====
-    public function validasiDataPostingan(Request $request): View|RedirectResponse
+    public function validasiTitipan(Request $request): View
     {
         $validator = Validator::make($request->all(), [
             'judul' => ['required', 'string', 'max:255'],
@@ -161,123 +133,109 @@ class JastipController extends Controller
             'batas_waktu' => ['required', 'date', 'after:now'],
             'foto' => ['nullable', 'image', 'max:2048'],
             'tag' => ['nullable', 'string', 'max:255'],
+            'menu' => ['required', 'array', 'min:1'],
+            'menu.*.nama_produk' => ['required', 'string', 'max:255'],
+            'menu.*.harga' => ['required', 'numeric', 'min:0'],
         ], ['batas_waktu.after' => 'Batas waktu jastip harus setelah waktu sekarang.']);
 
-        $validator->after(function ($validator) {
-            if (session('jastip_menu', []) === []) {
-                $validator->errors()->add('menu', 'Tambahkan minimal satu menu.');
-            }
-        });
-
-        // Alamat tujuan ditulis eksplisit karena halaman sebelumnya bisa berupa hasil POST.
         if ($validator->fails()) {
-            return redirect()->route('jastip.create')
-                ->withInput($request->except(['_token', 'foto']))
-                ->withErrors($validator);
+            session()->now('_old_input', $request->except(['_token', 'foto']));
+
+            return $this->tampilkanForm()->withErrors($validator);
         }
 
-        $data_postingan = $validator->validated();
+        $data_postingan = Arr::except($validator->validated(), ['menu', 'foto']);
         $data_postingan['foto'] = $request->file('foto')?->store('foto-jastip', 'public') ?? session('jastip_foto');
-        session(['jastip_data_postingan' => $data_postingan]);
 
-        return $this->tampilkanMetodePembayaran();
+        $this->simpanDraft($data_postingan, array_values($validator->validated()['menu']));
+
+        return $this->halamanMetode();
     }
 
     // ===== UC-15 (Widda) =====
-    public function tampilkanMetodePembayaran(): View|RedirectResponse
+    private function simpanDraft(array $data_postingan, array $menu): void
     {
-        if (! session()->has('jastip_data_postingan')) {
-            return redirect()->route('jastip.create');
-        }
-
-        $list_metode = session('jastip_list_metode', []);
-        $qris = collect($list_metode)->firstWhere('jenis', 'qris');
-
-        return view($qris ? 'tambah-jastip.tambah-titip-2-qris' : 'tambah-jastip.tambah-titip-2', [
-            'gambar_qris' => $qris['gambar_qris'] ?? null,
-            'list_metode' => $list_metode,
-        ]);
+        session(['jastip_data_postingan' => $data_postingan, 'jastip_menu' => $menu]);
     }
 
     // ===== UC-15 (Widda) =====
     public function unggahQris(Request $request): View|RedirectResponse
     {
-        $validator = Validator::make($request->all(), [
-            'gambar_qris' => ['required', 'image', 'max:2048'],
-        ]);
-
-        if ($validator->fails()) {
-            return redirect()->route('jastip.metode')->withErrors($validator);
+        if (! session()->has('jastip_data_postingan')) {
+            return redirect()->route('jastip.create');
         }
 
-        $gambar_qris = $request->file('gambar_qris')->store('qris', 'public');
+        // Rekening yang sudah ditambahkan di halaman ikut ditampilkan kembali.
+        session()->now('_old_input', $request->only('metode'));
 
-        // Satu postingan hanya punya satu QRIS, unggahan baru menggantikan yang lama.
-        $list_metode = array_values(array_filter(session('jastip_list_metode', []), fn ($m) => $m['jenis'] !== 'qris'));
-        $list_metode[] = ['jenis' => 'qris', 'gambar_qris' => $gambar_qris];
-        session(['jastip_list_metode' => $list_metode]);
+        $validator = Validator::make($request->all(), ['file_qris' => ['required', 'image', 'max:2048']]);
 
-        return $this->tampilkanMetodePembayaran();
+        if ($validator->fails()) {
+            return $this->halamanMetode()->withErrors($validator);
+        }
+
+        session(['jastip_qris' => $request->file('file_qris')->store('qris', 'public')]);
+
+        return $this->halamanMetode();
     }
 
     // ===== UC-15 (Widda) =====
-    public function tambahBankEwallet(Request $request): View|RedirectResponse
-    {
-        $validator = Validator::make($request->all(), [
-            'nama_bank' => ['required', 'string', 'max:255'],
-            'no_rekening' => ['required', 'string', 'max:255'],
-        ]);
-
-        if ($validator->fails()) {
-            return redirect()->route('jastip.metode')->withErrors($validator);
-        }
-
-        $bank = $validator->validated();
-        $list_metode = session('jastip_list_metode', []);
-        $list_metode[] = [
-            'jenis' => 'transfer',
-            'nomor_rekening' => $bank['nama_bank'].' - '.$bank['no_rekening'],
-        ];
-        session(['jastip_list_metode' => $list_metode]);
-
-        return $this->tampilkanMetodePembayaran();
-    }
-
-    // ===== UC-15 (Widda) =====
-    public function validasiMetodePembayaran(): View|RedirectResponse
+    public function store(Request $request): View|RedirectResponse
     {
         if (! session()->has('jastip_data_postingan')) {
             return redirect()->route('jastip.create');
         }
 
-        $list_metode = session('jastip_list_metode', []);
-
-        if (! MetodePembayaran::validasi($list_metode)) {
-            return redirect()->route('jastip.metode')
-                ->withErrors(['list_metode' => 'Tambahkan QRIS atau rekening terlebih dahulu.']);
+        // metode[]: rekening dari halaman, ditambah QRIS yang sudah diunggah.
+        $metode = [];
+        foreach ((array) $request->input('metode', []) as $baris) {
+            if (filled($baris['nama_bank'] ?? null) && filled($baris['no_rekening'] ?? null)) {
+                $metode[] = ['jenis' => 'transfer', 'nomor_rekening' => $baris['nama_bank'].' - '.$baris['no_rekening']];
+            }
+        }
+        if ($qris = session('jastip_qris')) {
+            $metode[] = ['jenis' => 'qris', 'gambar_qris' => $qris];
         }
 
-        $this->simpanPostinganJastip(
-            session('jastip_data_postingan'),
-            session('jastip_menu', []),
-            $list_metode
-        );
+        if (! $this->validasiMetode($metode)) {
+            return $this->halamanMetode()->withErrors(['metode' => 'Tambahkan QRIS atau rekening terlebih dahulu.']);
+        }
 
-        session()->forget(['jastip_menu', 'jastip_data_postingan', 'jastip_list_metode', 'jastip_foto']);
+        [$data_postingan, $menu] = $this->getDraft();
+
+        DB::transaction(function () use ($data_postingan, $menu, $metode) {
+            $id_jastip = PostinganJastip::create(Auth::id(), $data_postingan);
+            ItemJastip::createMany($id_jastip, $menu);
+            MetodePembayaran::createMany($id_jastip, $metode);
+        });
+
+        session()->forget(['jastip_menu', 'jastip_data_postingan', 'jastip_qris', 'jastip_foto']);
 
         return view('tambah-jastip.tambah-titip-3');
     }
 
     // ===== UC-15 (Widda) =====
-    public function simpanPostinganJastip(array $data_postingan, array $menu, array $list_metode): int
+    private function validasiMetode(array $metode): bool
     {
-        return DB::transaction(function () use ($data_postingan, $menu, $list_metode) {
-            $id_jastip = PostinganJastip::create(Auth::id(), $data_postingan);
-            ItemJastip::createMany($id_jastip, $menu);
-            MetodePembayaran::createMany($id_jastip, $list_metode);
+        return Validator::make(['metode' => $metode], [
+            'metode' => ['required', 'array', 'min:1'],
+            'metode.*.nomor_rekening' => ['nullable', 'string', 'max:255'],
+        ])->passes();
+    }
 
-            return $id_jastip;
-        });
+    // ===== UC-15 (Widda) =====
+    private function getDraft(): array
+    {
+        return [session('jastip_data_postingan'), session('jastip_menu', [])];
+    }
+
+    private function halamanMetode(): View
+    {
+        $gambar_qris = session('jastip_qris');
+
+        return view($gambar_qris ? 'tambah-jastip.tambah-titip-2-qris' : 'tambah-jastip.tambah-titip-2', [
+            'gambar_qris' => $gambar_qris,
+        ]);
     }
 
     // ===== UC-16 (Widda): tombol "Tutup Jastip" di tab Calon Pembeli =====

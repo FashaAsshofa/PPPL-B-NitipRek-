@@ -1,18 +1,42 @@
-<div class="pay-accounts !mt-[14px]">
-    @foreach ($list_metode as $metode)
-        @if ($metode['jenis'] === 'transfer')
-            @php [$bank, $nomor] = array_pad(explode(' - ', $metode['nomor_rekening'], 2), 2, ''); @endphp
-            <div class="pay-account"><span>{{ $bank }}</span><span>{{ $nomor }}</span></div>
-        @endif
-    @endforeach
+{{-- Dipakai di dalam form metode pembayaran (UC-15) --}}
+<div id="daftar-metode" class="pay-accounts !mt-[14px]"></div>
+<div class="mt-3 flex flex-col gap-2">
+    <input id="nama_bank" class="field-row" placeholder="Nama Bank/e-Wallet">
+    <input id="no_rekening" class="field-row" placeholder="Nomor rekening" inputmode="numeric">
+    <button type="button" class="btn btn-outline" onclick="tambahBarisMetode(document.querySelector('#nama_bank').value, document.querySelector('#no_rekening').value)">Tambahkan Bank/e-Wallet</button>
 </div>
-<form method="post" action="{{ route('jastip.bank') }}" class="mt-3 flex flex-col gap-2">
-    @csrf
-    <input name="nama_bank" class="field-row" placeholder="Nama Bank/e-Wallet" required>
-    <input name="no_rekening" class="field-row" placeholder="Nomor rekening" inputmode="numeric" required>
-    <button class="btn btn-outline">Tambahkan Bank/e-Wallet</button>
-</form>
-<form method="post" action="{{ route('jastip.store') }}" class="pay-actions">
-    @csrf
-    <button class="btn btn-primary">Lanjut</button>
-</form>
+<div class="pay-actions">
+    <button type="submit" class="btn btn-primary">Lanjut</button>
+</div>
+
+@push('scripts')
+    <script>
+        // UC-15 (SD 6.1): tambah satu baris bank/e-wallet di halaman.
+        function tambahBarisMetode(nama_bank, no_rekening) {
+            if (!nama_bank.trim() || !no_rekening.trim()) return;
+
+            const i = document.querySelectorAll('#daftar-metode .pay-account').length;
+            const baris = document.createElement('div');
+            baris.className = 'pay-account';
+            for (const [kunci, nilai] of [['nama_bank', nama_bank], ['no_rekening', no_rekening]]) {
+                const teks = document.createElement('span');
+                teks.textContent = nilai;
+                const isian = Object.assign(document.createElement('input'), { type: 'hidden', name: `metode[${i}][${kunci}]`, value: nilai });
+                baris.append(teks, isian);
+            }
+            document.querySelector('#daftar-metode').append(baris);
+            document.querySelector('#nama_bank').value = '';
+            document.querySelector('#no_rekening').value = '';
+        }
+
+        // Rekening yang sudah ditambahkan tetap ada setelah unggah QRIS.
+        @json(array_values((array) old('metode', []))).forEach((m) => tambahBarisMetode(m.nama_bank ?? '', m.no_rekening ?? ''));
+
+        // Enter di kolom rekening menambah baris, bukan langsung memposting.
+        document.querySelectorAll('#nama_bank, #no_rekening').forEach((kolom) => kolom.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            tambahBarisMetode(document.querySelector('#nama_bank').value, document.querySelector('#no_rekening').value);
+        }));
+    </script>
+@endpush
