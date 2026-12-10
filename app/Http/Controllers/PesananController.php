@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Pesanan;
 use App\Models\PostinganJastip;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,21 +21,40 @@ class PesananController extends Controller
         return view('pesen-jastip.popup-titip-sekarang', [
             'jastip' => $jastip,
             'itemJastipTersedia' => $jastip->itemJastip,
+            'alamatTerakhir' => Auth::user()->alamatPengantaran()->latest('id')->first(),
         ]);
     }
 
     // ===== UC-06 (Aiman) =====
     public function store_pesanan(Request $request): RedirectResponse
     {
+        // Menu dengan jumlah 0 berarti tidak dipesan.
+        $request->merge(['items' => array_values(array_filter(
+            (array) $request->input('items', []),
+            fn ($item) => (int) ($item['jumlah'] ?? 0) > 0
+        ))]);
+
         if (! $this->validasiPesanan($request)) {
-            return back()->withInput();
+            return back()->withInput()->withErrors(['items' => 'Pilih minimal satu menu.']);
         }
 
         $user = $request->user();
         $postingan = PostinganJastip::findOrFail($request->input('postingan_jastip_id'));
 
-        // Alamat pengantaran: alamat terbaru milik pembeli (data yang sudah ada di alamat_pengantaran).
-        $alamat = $user->alamatPengantaran()->latest('id')->firstOrFail();
+        if (! $postingan->masihBuka() || $postingan->user_id === $user->id) {
+            return back()->withErrors(['items' => 'Jastip ini tidak bisa dipesan.']);
+        }
+
+        // Alamat pengantaran: dari isian popup, atau alamat terakhir milik pembeli.
+        $isian = trim((string) $request->input('alamat'));
+        $alamat = $isian === ''
+            ? $user->alamatPengantaran()->latest('id')->first()
+            : ($user->alamatPengantaran()->where('detail_alamat', $isian)->first()
+                ?? $user->alamatPengantaran()->create(['label' => 'Pengantaran', 'penerima' => $user->name, 'detail_alamat' => $isian]));
+
+        if (! $alamat) {
+            return back()->withInput()->withErrors(['alamat' => 'Isi alamat pengantaran.']);
+        }
 
         $pesanan = DB::transaction(function () use ($request, $user, $postingan, $alamat) {
             $total = (float) $postingan->biaya_jasa;
@@ -50,7 +70,7 @@ class PesananController extends Controller
                 $baris[] = [
                     'item_jastip_id' => $item->id,
                     'jumlah' => $jumlah,
-                    'catatan' => $input['catatan'] ?? null,
+                    'catatan' => $input['catatan'] ?? $request->input('catatan_umum'),
                     'subtotal' => $subtotal,
                 ];
             }
@@ -100,7 +120,9 @@ class PesananController extends Controller
         // Hanya jastip milik pengguna yang sedang login.
         $jastip = Auth::user()->postinganJastip()->findOrFail($id_jastip);
 
+        // Calon pembeli = pesanan yang belum diverifikasi. Yang sudah diverifikasi ada di tab Pembeli.
         $daftarPesanan = $jastip->pesanan()
+            ->where('status', 'menunggu')
             ->with(['user', 'pembayaran', 'itemPesanan.itemJastip'])
             ->whereDoesntHave('pembayaran', fn ($query) => $query->where('status_verifikasi', 'terverifikasi'))
             ->latest()
@@ -115,26 +137,32 @@ class PesananController extends Controller
     // ===== UC-13 (Widda) =====
     public function index(): View
     {
-        $daftarPesanan = Auth::user()->pesanan()
-            ->with(['postinganJastip.user', 'itemPesanan.itemJastip'])
-            ->latest('tgl_pesan')
-            ->get();
+        $list_pesanan = Pesanan::getByPembeli(Auth::id());
 
-        return view('pesanan.riwayat', ['daftarPesanan' => $daftarPesanan]);
+        return view('pesanan.riwayat', ['list_pesanan' => $list_pesanan]);
     }
 
     // ===== UC-13 (Widda) =====
-    public function filterPesananPerStatus(string $status): View
+    public function filterStatus(string $status): View
     {
         // Tab di UI: belum, proses, selesai, batal. Nilai di database: menunggu, diproses, selesai, batal.
         $statusDatabase = ['belum' => 'menunggu', 'proses' => 'diproses'][$status] ?? $status;
 
-        $daftarPesanan = Auth::user()->pesanan()
-            ->where('status', $statusDatabase)
-            ->with(['postinganJastip.user', 'itemPesanan.itemJastip'])
-            ->latest('tgl_pesan')
-            ->get();
+        $list_pesanan = Pesanan::getByPembeliStatus(Auth::id(), $statusDatabase);
 
-        return view('pesanan.riwayat', ['daftarPesanan' => $daftarPesanan, 'status' => $status]);
+        return view('pesanan.riwayat', ['list_pesanan' => $list_pesanan, 'status' => $status]);
+    }
+
+    // ===== UC-10: tombol "Cancel Pembelian" =====
+    public function batalkanPesanan(int $id_pesanan): RedirectResponse
+    {
+        $pesanan = Auth::user()->pesanan()->findOrFail($id_pesanan);
+
+        // Hanya bisa dibatalkan selama pembayaran belum diverifikasi jastiper.
+        if ($pesanan->status === 'menunggu') {
+            $pesanan->update(['status' => 'batal']);
+        }
+
+        return redirect()->route('pesanan.status', 'batal');
     }
 }

@@ -29,4 +29,18 @@ class ItemTemplateJastip extends Model
     {
         return $this->belongsTo(TemplateJastip::class, 'template_jastip_id');
     }
+
+    /** UC-14 (SD 3.1.1.4): simpan menu template. */
+    public static function createMany(int $id_template, array $menu): bool
+    {
+        foreach (array_values($menu) as $item) {
+            static::query()->create([
+                'template_jastip_id' => $id_template,
+                'nama_item' => $item['nama_produk'],
+                'harga' => $item['harga'],
+            ]);
+        }
+
+        return true;
+    }
 }

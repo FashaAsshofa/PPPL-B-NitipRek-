@@ -10,17 +10,19 @@
 
 @section('content')
     <div class="overlay">
+        <a href="{{ route('dashboard.pembeli', $pesanan->postingan_jastip_id) }}" class="min-h-6 flex-1" aria-label="Tutup"></a>
         <div class="sheet sheet-detail !px-[21px] !pb-5">
             <h2 class="sheet__title">Detail Pesanan</h2>
-            <a href="{{ route('dashboard-jastip.peta-pembeli') }}" class="block">@include('components.map-view', ['class' => 'proof-map'])</a>
+            @include('components.map-view', ['class' => 'proof-map'])
+            <p class="mt-2 text-[12px] font-semibold">{{ $pesanan->user->name }}: {{ $alamatPengantaran->detail_alamat }}</p>
 
             <div class="order-lines">
                 @include('dashboard-jastip.partials.order-lines')
             </div>
 
             <div class="sheet-actions !mt-[10px] !gap-3">
-                <a href="{{ route('dashboard-jastip.chat-inside-pov-seller') }}" class="btn btn-outline">Hubungi Pembeli</a>
-                <a href="{{ route('dashboard-jastip.popup-pembayaran-detail-pesanan') }}" class="btn btn-soft-brand">Bukti Pembayaran</a>
+                <a href="{{ route('pembayaran.hubungi', $pesanan->user_id) }}" class="btn btn-outline">Hubungi Pembeli</a>
+                <a href="{{ route('pembayaran.buka', $pesanan->id) }}" class="btn btn-soft-brand">Bukti Pembayaran</a>
             </div>
         </div>
     </div>

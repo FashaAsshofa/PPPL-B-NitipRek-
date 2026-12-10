@@ -28,3 +28,15 @@
 .form-actions { @apply mt-[15px] flex flex-col gap-2; }
 .form-tags + .form-actions { @apply mt-[27px]; }
 .form-photo + .form-actions { @apply mt-[15px]; }
+
+/* isian form */
+.form-input { @apply h-[38px] w-full min-w-0 rounded-full border border-line bg-white px-3 text-[12px] text-ink; }
+.form-pair { @apply mt-[13px] flex items-center gap-2; }
+.form-input--harga { @apply w-[96px] shrink-0; }
+.form-plus { @apply flex size-[38px] shrink-0 items-center justify-center rounded-full border border-line text-brand; }
+.form-label { @apply mt-[13px] flex flex-col gap-1 text-[11px] font-semibold text-ink; }
+.form-title { @apply !leading-[38px]; }
+.form-title:not(:placeholder-shown) { @apply font-bold text-ink; }
+.form-chip { @apply cursor-pointer; }
+.form-chip span { @apply inline-flex h-[23px] items-center rounded-full border border-brand bg-white px-[14px] text-[10px] font-semibold text-brand; }
+.form-chip input:checked + span { @apply bg-brand text-white; }

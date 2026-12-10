@@ -8,17 +8,27 @@
 @endpush
 
 @section('content')
-    @include('components.app-bar', ['title' => 'Template Jastip'])
+    @include('components.app-bar', ['title' => 'Template Jastip', 'back' => route('template.index')])
 
     <main class="summary-card -mt-[6px]">
-        <h2 class="summary-card__title">Keliling Keputih</h2>
-        <p class="summary-card__desc">Jalan2 keliling keputih sambil buka jastip</p>
-        <img src="{{ asset('images/keputih-crop.png') }}" alt="Keliling Keputih" class="summary-card__photo">
-        @include('components.summary-body')
+        <h2 class="summary-card__title">{{ $template->judul }}</h2>
+        <p class="summary-card__desc">{{ $template->deskripsi }}</p>
+        @if ($template->foto)
+            <img src="{{ asset('storage/'.$template->foto) }}" alt="{{ $template->judul }}" class="summary-card__photo">
+        @endif
+        @include('components.ringkasan', [
+            'menu' => $template->itemTemplateJastip,
+            'ongkir' => $template->ongkir,
+            'batas' => $template->batas_waktu ? substr($template->batas_waktu, 0, 5) : null,
+            'lokasi' => $template->lokasiTemplateJastip->pluck('nama_lokasi'),
+        ])
 
         <div class="summary-card__actions">
-            <a href="{{ route('template-setting-tambah') }}" class="btn btn-outline !text-[14px]">Edit Template</a>
-            <a href="{{ route('template-setting') }}" class="btn btn-outline-danger !text-[14px]">Hapus Template</a>
+            <a href="{{ route('template.edit', $template->id) }}" class="btn btn-outline !text-[14px]">Edit Template</a>
+            <form method="post" action="{{ route('template.destroy', $template->id) }}">
+                @csrf @method('DELETE')
+                <button class="btn btn-outline-danger !text-[14px]">Hapus Template</button>
+            </form>
         </div>
     </main>
 @endsection

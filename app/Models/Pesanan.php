@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -62,5 +63,34 @@ class Pesanan extends Model
     public function reviewJastiper(): HasOne
     {
         return $this->hasOne(ReviewJastiper::class, 'pesanan_id');
+    }
+
+
+    /** UC-13 (SD 1.1.1.1): riwayat pesanan milik pembeli. */
+    public static function getByPembeli(int $id_akun): Collection
+    {
+        return static::where('user_id', $id_akun)
+            ->with(['postinganJastip.user', 'itemPesanan.itemJastip', 'pembayaran'])
+            ->latest('tgl_pesan')
+            ->get();
+    }
+
+    /** UC-13 (SD 2.1.1.1): riwayat pesanan pembeli pada satu status. */
+    public static function getByPembeliStatus(int $id_akun, string $status): Collection
+    {
+        return static::where('user_id', $id_akun)
+            ->where('status', $status)
+            ->with(['postinganJastip.user', 'itemPesanan.itemJastip', 'pembayaran'])
+            ->latest('tgl_pesan')
+            ->get();
+    }
+
+    /** UC-16 (SD 5.2.1): ubah status pesanan, mengembalikan id pembeli. */
+    public static function updateStatus(int $id_pesanan, string $status): int
+    {
+        $pesanan = static::findOrFail($id_pesanan);
+        $pesanan->update(['status' => $status]);
+
+        return $pesanan->user_id;
     }
 }

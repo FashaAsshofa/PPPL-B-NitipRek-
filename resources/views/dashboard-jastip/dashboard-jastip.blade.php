@@ -8,21 +8,21 @@
 @endpush
 
 @section('content')
-    @include('components.app-bar', ['title' => 'Dashboard Jastip'])
+    @include('components.app-bar', ['title' => 'Dashboard Jastip', 'back' => route('pengaturan')])
 
     <main class="flex flex-col gap-3 px-4">
-        @forelse ($daftarJastip ?? [] as $item)
-            <a href="{{ route('dashboard.calon-pembeli', $item->id) }}" class="jastip-card">
-                <span class="jastip-card__title">{{ $item->judul }}</span>
-                <span class="jastip-card__time">{{ optional($item->deadline)->format('d M Y, H.i') ?? '-' }}</span>
+        @forelse ($daftarJastip as $jastip)
+            <a href="{{ route('dashboard.calon-pembeli', $jastip->id) }}" class="jastip-card">
+                <span class="jastip-card__title">{{ $jastip->judul }}</span>
+                <span class="jastip-card__time">{{ $jastip->created_at?->locale('id')->diffForHumans() }}</span>
                 @include('components.icon', ['name' => 'chevron-right', 'class' => 'jastip-card__chevron size-[17px]'])
             </a>
         @empty
-            <p class="px-1 text-sm text-gray-500">Belum ada jastip.</p>
+            <p class="p-4 text-center text-[13px] text-mute">Tidak ada jastip di tab ini.</p>
         @endforelse
     </main>
 @endsection
 
 @section('bottom')
-    @include('dashboard-jastip.partials.tabs-status', ['active' => $status ?? request('status', 'tersedia')])
+    @include('dashboard-jastip.partials.tabs-status', ['active' => $status])
 @endsection

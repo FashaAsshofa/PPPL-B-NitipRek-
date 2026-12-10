@@ -6,12 +6,12 @@
     <title>@yield('title', 'NitipRek!')</title>
 
     {{-- CSS GLOBAL: berlaku untuk semua halaman --}}
-    @vite(['resources/css/app.css'])
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     {{-- CSS KHUSUS HALAMAN: di-push dari masing-masing blade (@push('page-css')) --}}
     @stack('page-css')
 </head>
-<body class="@yield('body_class')">
+<body class="@yield('body_class')" @auth data-versi="{{ (int) \Illuminate\Support\Facades\Cache::get('versi_data', 0) }}" @endauth @hasSection('statis') data-statis @endif>
     <div class="screen @yield('screen_class')">
 
         {{-- Status bar (9:41, sinyal, baterai) mengikuti desain Figma.

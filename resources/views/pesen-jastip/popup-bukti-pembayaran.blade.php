@@ -3,6 +3,7 @@
 
 @section('title', 'Pilih Bukti Pembayaran')
 @section('hide_status_bar', true)
+@section('statis', true)
 
 @push('page-css')
     @vite(['resources/css/pages/popup.css', 'resources/css/pages/pembayaran.css'])
@@ -18,6 +19,7 @@
         @include('pesen-jastip.partials.bayar-jastip')
 
         <div class="overlay overlay--atas">
+            @include('components.pesan')
             <form class="sheet !pt-5 !pb-5" action="{{ route('pembayaran.store', $pesanan->id) }}" method="post" enctype="multipart/form-data">
                 @csrf
                 <div class="gallery-head">
