@@ -19,12 +19,12 @@ Route::middleware('auth')->group(function () {
 
     // UC-14
     Route::get('/template', [TemplateJastipController::class, 'index'])->name('template.index');
-    Route::get('/template/buat', [TemplateJastipController::class, 'tampilkanFormTemplate'])->name('template.create');
-    Route::post('/template', [TemplateJastipController::class, 'validasiDataTemplate'])->name('template.store');
+    Route::get('/template/buat', [TemplateJastipController::class, 'create'])->name('template.create');
+    Route::post('/template', [TemplateJastipController::class, 'store'])->name('template.store');
 
     Route::get('/template/{id_template}', [TemplateJastipController::class, 'tampilkanDetailTemplate'])->whereNumber('id_template')->name('template.show');
     Route::get('/template/{id_template}/edit', [TemplateJastipController::class, 'tampilkanFormEdit'])->whereNumber('id_template')->name('template.edit');
-    Route::put('/template/{id_template}', [TemplateJastipController::class, 'validasiDataTemplate'])->whereNumber('id_template')->name('template.update');
+    Route::put('/template/{id_template}', [TemplateJastipController::class, 'update'])->whereNumber('id_template')->name('template.update');
     Route::delete('/template/{id_template}', [TemplateJastipController::class, 'hapusTemplate'])->whereNumber('id_template')->name('template.destroy');
     // UC-15
     Route::get('/jastip/pembayaran', [JastipController::class, 'tampilkanMetodePembayaran'])->name('jastip.metode');

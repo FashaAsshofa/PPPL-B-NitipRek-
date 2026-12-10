@@ -182,7 +182,7 @@ class AlurJastipWiddaTest extends TestCase
         $this->actingAs(User::factory()->create(['username' => 'jastiper']))
             ->from(route('template.create'))
             ->post(route('template.store'), $this->isianTemplate(['menu' => []]))
-            ->assertRedirect(route('template.create'))->assertSessionHasErrors('menu');
+            ->assertOk()->assertViewIs('dashboard-jastip.template-setting-tambah')->assertViewHas('errors', fn ($errors) => $errors->has('menu'));
 
         $this->assertDatabaseCount('template_jastip', 0);
     }

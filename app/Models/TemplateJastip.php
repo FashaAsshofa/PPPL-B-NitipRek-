@@ -79,14 +79,4 @@ class TemplateJastip extends Model
 
         return $template->id;
     }
-
-    /** UC-14 (SD 3.1.1.1.2): simpan menu template ke item_template_jastip. */
-    public static function createMany(int $id_template, array $menu): bool
-    {
-        static::findOrFail($id_template)->itemTemplateJastip()->createMany(
-            array_map(fn ($item) => ['nama_item' => $item['nama_produk'], 'harga' => $item['harga']], array_values($menu))
-        );
-
-        return true;
-    }
 }
