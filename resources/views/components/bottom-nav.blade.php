@@ -3,7 +3,7 @@
     $destinations = [
         'home' => auth()->check() ? route('timeline.index') : route('timeline'),
         'messages' => url('/ui/chat'),
-        'cart' => url('/ui/pesanan'),
+        'cart' => route('pesanan.index'),
         'bell' => url('/ui/notifikasi'),
         'user' => url('/ui/pengaturan'),
     ];

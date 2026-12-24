@@ -8,5 +8,5 @@
 @endpush
 
 @section('content')
-    @include('pesen-jastip.partials.bayar-jastip')
+    @include('pesen-jastip.partials.bayar-jastip', ['tampilkanPesan' => true])
 @endsection
