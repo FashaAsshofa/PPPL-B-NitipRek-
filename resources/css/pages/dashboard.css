@@ -27,8 +27,7 @@
 }
 
 /* ---------- Calon pembeli (baris nama + tombol) ---------- */
-.buyer-row {
-    @apply flex h-[51px] items-center justify-between rounded-[14px] bg-white pr-2 pl-[9px];
+.buyer-row {@apply flex h-[51px] items-center justify-between rounded-[14px] bg-white pr-2 pl-[9px];
 }
 .buyer-row__name {
     @apply text-[16px] font-semibold text-ink;
