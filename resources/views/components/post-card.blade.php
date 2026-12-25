@@ -20,8 +20,11 @@
                 @include('components.icon', ['name' => 'star', 'class' => 'size-[14px] text-brand'])4,5
             </span>
             <span class="post-head__time">30 Menit Yang lalu</span>
-        @elseif (isset($createdAt))
-            <span class="post-head__time">{{ $createdAt }}</span>
+        @else
+            @if (! empty($rating))
+                <span class="post-head__rate">@include('components.icon', ['name' => 'star', 'class' => 'size-[14px] text-brand']){{ number_format($rating, 1, ',') }}</span>
+            @endif
+            <span class="post-head__time">{{ $createdAt ?? '' }}</span>
         @endif
     </div>
 
@@ -43,6 +46,10 @@
             @endforeach
         </div>
     @endisset
+
+    @if (! empty($photoUrl))
+        <img src="{{ $photoUrl }}" alt="{{ $title }}" class="post-photo">
+    @endif
 
     @isset($photo)
         <img src="{{ asset('images/'.$photo) }}" alt="{{ $title }}" class="post-photo">

@@ -6,73 +6,43 @@
 @include('components.status-bar')<h1 class="flex items-center justify-center gap-2">
 @include('components.icon', ['name' => 'cart', 'class' => 'size-8']) Pesanan</h1></header>
 <main class="nr-orders">
-@php
-    $activeFilter = $status ?? request('filter');
-    $tabs = [
-        'belum' => 'Belum',
-        'proses' => 'Dalam proses',
-        'selesai' => 'Selesai',
-        'batal' => 'Batal',
-    ];
-@endphp
 <nav class="nr-tabs">
-@foreach ($tabs as $key => $label)
-<a href="{{ route('pesanan.status', $key) }}" aria-current="{{ $activeFilter === $key ? 'page' : 'false' }}">{{ $label }}</a>
+@foreach (['belum' => 'Belum', 'proses' => 'Dalam proses', 'selesai' => 'Selesai', 'batal' => 'Batal'] as $kunci => $label)
+    <a href="{{ route('pesanan.status', $kunci) }}" aria-current="{{ ($status ?? null) === $kunci ? 'page' : 'false' }}">{{ $label }}</a>
 @endforeach
 </nav>
-@php
-    $states = [
-        'menunggu' => ['Belum diproses', '#333', 1, 'belum'],
-        'diproses' => ['Dalam proses', '#eead14', 2, 'proses'],
-        'selesai' => ['Selesai', '#31ac61', 4, 'selesai'],
-        'batal' => ['Batal', '#df4a58', null, 'batal'],
-    ];
-    $daftar = collect($daftarPesanan ?? []);
-    if ($activeFilter && $daftar->isNotEmpty() && !isset($status)) {
-        $map = ['belum' => 'menunggu', 'proses' => 'diproses', 'selesai' => 'selesai', 'batal' => 'batal'];
-        $dbStatus = $map[$activeFilter] ?? $activeFilter;
-        $daftar = $daftar->where('status', $dbStatus);
-    }
-@endphp
-@forelse ($daftar as $pesanan)
+@forelse ($list_pesanan as $pesanan)
     @php
-        $state = $states[$pesanan->status] ?? ['Belum diproses', '#333', 1, 'belum'];
-        $seller = optional(optional($pesanan->postinganJastip)->user)->name ?? '-';
-        $namaJastip = optional($pesanan->postinganJastip)->judul ?? '-';
-        $items = $pesanan->itemPesanan ?? collect();
-        $first = $items->first();
-        $second = $items->skip(1)->first();
-        $total = number_format((float) ($pesanan->total_bayar ?? 0), 0, ',', '.');
-        $tgl = optional($pesanan->tgl_pesan)->format('d M Y') ?? '-';
+        $menungguVerifikasi = $pesanan->pembayaran->contains('status_verifikasi', 'menunggu');
+        [$labelStatus, $warna] = match ($pesanan->status) {
+            'diproses' => ['Dalam proses', '#eead14'],
+            'selesai' => ['Selesai', '#31ac61'],
+            'batal' => ['Batal', '#df4a58'],
+            default => [$menungguVerifikasi ? 'Menunggu verifikasi' : 'Belum dibayar', '#333'],
+        };
     @endphp
     <article class="nr-panel">
         <div class="nr-row text-xs">
-            <img width="32" class="rounded-full" src="{{ asset('images/avatar-budi.png') }}" alt="">
-            <b>{{ $seller }}</b>
-            <small class="ml-auto">{{ $tgl }}</small>
-            <small class="rounded-full px-2 text-white" style="background:{{ $state[1] }}">{{ $state[0] }}</small>
+            @include('components.icon', ['name' => 'user', 'class' => 'size-7'])
+            <b>{{ $pesanan->postinganJastip->user->name }}</b>
+            <small class="ml-auto">{{ $pesanan->tgl_pesan->locale('id')->translatedFormat('d M Y') }}</small>
+            <small class="rounded-full px-2 text-white" style="background:{{ $warna }}">{{ $labelStatus }}</small>
         </div>
-        <h2>{{ $namaJastip }}</h2>
-        @if($first)
-        <div class="nr-price nr-row"><span>{{ optional($first->itemJastip)->nama_item ?? '-' }}</span><span>Rp. {{ number_format((float) ($first->subtotal ?? 0), 0, ',', '.') }}</span></div>
-        @endif
-        @if($second)
-        <div class="nr-price nr-row"><span>{{ optional($second->itemJastip)->nama_item ?? '-' }}</span><span>Rp. {{ number_format((float) ($second->subtotal ?? 0), 0, ',', '.') }}</span></div>
-        @endif
-        @if($items->count() > 2)
-        <div class="nr-price nr-row"><span>+ {{ $items->count() - 2 }} item lainnya</span><span></span></div>
-        @endif
+        <h2>{{ $pesanan->postinganJastip->judul }}</h2>
+        @foreach ($pesanan->itemPesanan as $baris)
+            <div class="nr-price nr-row"><span>{{ $baris->itemJastip->nama_item }} x{{ $baris->jumlah }}</span><span>@include('components.rupiah', ['nilai' => $baris->subtotal])</span></div>
+        @endforeach
         <div class="nr-row">
-            <strong class="text-2xl text-navy">Rp. {{ $total }}</strong>
-            @if ($state[2])
-                <a class="text-[10px]" href="{{ route('pesanan.progres', $pesanan->id) }}?tahap={{ $state[2] }}">Lihat detail pesanan ›</a>
+            <strong class="text-2xl text-navy">@include('components.rupiah', ['nilai' => $pesanan->total_bayar])</strong>
+            @if ($pesanan->status === 'menunggu' && ! $menungguVerifikasi)
+                <a class="text-[11px] font-bold text-brand" href="{{ route('pembayaran.show', $pesanan->id) }}">Bayar sekarang ›</a>
             @else
-                <small>Dibatalkan</small>
+                <a class="text-[10px]" href="{{ route('pesanan.progres', $pesanan->id) }}">Lihat detail pesanan ›</a>
             @endif
         </div>
     </article>
 @empty
-    <p class="px-4 text-sm text-gray-500">Belum ada pesanan.</p>
+    <p class="p-6 text-center text-[13px] text-mute">Belum ada pesanan.</p>
 @endforelse
 </main>
 @endsection

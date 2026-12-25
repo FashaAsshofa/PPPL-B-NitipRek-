@@ -10,19 +10,24 @@ use Illuminate\View\View;
 class RatingController extends Controller
 {
     // ===== UC-10 (Anggi) =====
-    public function tampilPopupRating(Request $request): View
+    public function tampilPopupRating(Request $request): View|RedirectResponse
     {
-        // Popup rating berada di halaman progres pada tahap 4 (jastiper telah sampai).
-        $request->merge(['tahap' => 4]);
+        // Popup rating berada di halaman progres pesanan yang sudah selesai.
+        if ($request->filled('pesanan')) {
+            return redirect()->route('pesanan.progres', (int) $request->query('pesanan'));
+        }
 
-        $pesanan = null;
         if ($request->filled('pesanan_id')) {
+            $request->merge(['tahap' => 4]);
+
             $pesanan = $request->user()->pesanan()
                 ->with(['postinganJastip.user', 'itemPesanan.itemJastip', 'alamatPengantaran', 'reviewJastiper'])
                 ->find($request->integer('pesanan_id'));
+
+            return view('pesanan.progres', ['pesanan' => $pesanan]);
         }
 
-        return view('pesanan.progres', ['pesanan' => $pesanan]);
+        return redirect()->route('pesanan.status', 'selesai');
     }
 
     // ===== UC-10 (Anggi) =====
@@ -35,6 +40,8 @@ class RatingController extends Controller
         // Hanya pesanan milik pembeli yang sedang login.
         $pesanan = $request->user()->pesanan()->with('postinganJastip')->findOrFail($id_pesanan);
 
+        abort_unless($pesanan->status === 'selesai', 403, 'Rating hanya untuk pesanan yang sudah selesai.');
+
         ReviewJastiper::updateOrCreate(
             ['pesanan_id' => $pesanan->id],
             [
@@ -46,6 +53,7 @@ class RatingController extends Controller
 
         return redirect()->route('pesanan.progres', $pesanan->id)
             ->with('status', 'Rating berhasil disimpan.')
+            ->with('ok', 'Terima kasih atas penilaiannya.')
             ->with('tahap', 4);
     }
 }

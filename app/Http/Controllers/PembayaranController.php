@@ -40,12 +40,17 @@ class PembayaranController extends Controller
     // ===== UC-07 (Aiman) =====
     public function store_pembayaran(Request $request, int $id): RedirectResponse
     {
-        $pesanan = $request->user()->pesanan()->with('postinganJastip')->findOrFail($id);
+        $pesanan = $request->user()->pesanan()->with(['postinganJastip', 'pembayaran'])->findOrFail($id);
+
+        // Pesanan yang batal, sudah diproses, atau buktinya masih diperiksa tidak menerima bukti baru.
+        if ($pesanan->status !== 'menunggu' || $pesanan->pembayaran->contains('status_verifikasi', 'menunggu')) {
+            return redirect()->route('pesanan.progres', $pesanan->id);
+        }
 
         $foto = $request->file('bukti_bayar');
 
         if (! $this->validasiFoto($foto)) {
-            return back();
+            return back()->withErrors(['bukti_bayar' => 'Unggah foto JPG atau PNG, maksimal 2 MB.']);
         }
 
         $bukti_bayar = $foto->store('bukti-bayar', 'public');
@@ -64,6 +69,8 @@ class PembayaranController extends Controller
             'tgl_bayar' => now(),
         ]);
 
+        session(['pesanan_tunggu' => $pesanan->id]);
+
         return redirect()->route('pesen-jastip.tunggu');
     }
 
@@ -81,77 +88,74 @@ class PembayaranController extends Controller
     }
 
     // ===== UC-16 (Widda) =====
-    public function bukaBuktiPembayaran(int $id_pesanan): View
+    public function show(int $id_pesanan): View
     {
         // Hanya pesanan pada postingan milik jastiper yang sedang login.
-        $pesanan = Pesanan::with(['user', 'pembayaran.metodePembayaran'])
+        $pesanan = Pesanan::with(['user', 'itemPesanan.itemJastip'])
             ->whereHas('postinganJastip', fn ($query) => $query->where('user_id', Auth::id()))
             ->findOrFail($id_pesanan);
 
-        $dataBuktiPembayaran = $pesanan->pembayaran()->latest('id')->first();
+        $data_bukti_pembayaran = Pembayaran::getByPesanan($id_pesanan);
 
         return view('dashboard-jastip.popup-pembayaran-detail-pesanan', [
             'pesanan' => $pesanan,
-            'dataBuktiPembayaran' => $dataBuktiPembayaran,
+            'data_bukti_pembayaran' => $data_bukti_pembayaran,
         ]);
     }
 
     // ===== UC-16 (Widda) =====
     public function hubungiPembeli(int $id_pembeli): View
     {
-        $pembeli = User::findOrFail($id_pembeli);
+        // Hanya pembeli yang memesan di postingan milik jastiper yang sedang login.
+        $pembeli = User::whereHas('pesanan.postinganJastip', fn ($query) => $query->where('user_id', Auth::id()))
+            ->findOrFail($id_pembeli);
 
         return view('dashboard-jastip.chat-inside-pov-seller', ['pembeli' => $pembeli]);
     }
 
     // ===== UC-16 (Widda) =====
-    public function verifikasiPembayaran(int $id_pesanan): View
+    public function verifikasi(int $id_pembayaran): View|RedirectResponse
     {
-        // Hanya pesanan pada postingan milik jastiper yang sedang login.
-        $pesanan = Pesanan::whereHas('postinganJastip', fn ($query) => $query->where('user_id', Auth::id()))
-            ->findOrFail($id_pesanan);
+        // Hanya pembayaran untuk postingan milik jastiper yang sedang login.
+        $pembayaran = Pembayaran::whereHas('pesanan.postinganJastip', fn ($query) => $query->where('user_id', Auth::id()))
+            ->findOrFail($id_pembayaran);
+        $pesanan = $pembayaran->pesanan;
 
-        DB::transaction(function () use ($pesanan) {
-            $pesanan->pembayaran()->update(['status_verifikasi' => 'terverifikasi']);
+        $berhasil = DB::transaction(function () use ($id_pembayaran, $pesanan) {
+            // Baris pesanan dikunci supaya dua klik bersamaan tidak memverifikasi dua kali.
+            $terkunci = Pesanan::lockForUpdate()->findOrFail($pesanan->id);
+            $terbaru = Pembayaran::getByPesanan($pesanan->id);
 
-            $id_pembeli = $this->ubahStatusPesanan($pesanan->id);
+            if ($terkunci->status !== 'menunggu' || $terbaru->id !== $id_pembayaran || $terbaru->status_verifikasi !== 'menunggu') {
+                return false;
+            }
 
-            $this->kirimNotifikasiKeBuyer($id_pembeli);
+            // Nilai "Terverifikasi" dan "Diproses" pada diagram disimpan huruf kecil, sesuai seluruh aplikasi.
+            $id_pesanan = Pembayaran::updateStatus($id_pembayaran, 'terverifikasi');
+            $id_pembeli = Pesanan::updateStatus($id_pesanan, 'diproses');
+            Notifikasi::create($id_pembeli, 'Jastip telah di ACC!', $id_pesanan);
+
+            return true;
         });
 
-        $jastip = $pesanan->postinganJastip;
+        if (! $berhasil) {
+            return redirect()->route('dashboard.calon-pembeli', $pesanan->postingan_jastip_id)
+                ->withErrors(['verifikasi' => 'Belum ada bukti pembayaran yang bisa diverifikasi.']);
+        }
 
-        $daftarPembeli = Pesanan::with(['user', 'itemPesanan.itemJastip'])
-            ->where('postingan_jastip_id', $jastip->id)
+        session()->now('status', 'Pembayaran terverifikasi.');
+
+        $jastip = $pesanan->postinganJastip;
+        $daftarPembeli = $jastip->pesanan()
+            ->with(['user', 'alamatPengantaran', 'itemPesanan.itemJastip'])
             ->whereHas('pembayaran', fn ($query) => $query->where('status_verifikasi', 'terverifikasi'))
             ->get();
 
         return view('dashboard-jastip.detail-jastip-pembeli', [
             'jastip' => $jastip,
             'daftarPembeli' => $daftarPembeli,
+            // Halaman ini hasil POST: alamat di browser diganti agar muat ulang tidak mengirim ulang form.
+            'urlHalaman' => route('dashboard.pembeli', $jastip->id),
         ]);
-    }
-
-    // ===== UC-16 (Widda) =====
-    private function ubahStatusPesanan(int $id_pesanan): int
-    {
-        $pesanan = Pesanan::findOrFail($id_pesanan);
-        $pesanan->update(['status' => 'diproses']);
-
-        return $pesanan->user_id;
-    }
-
-    // ===== UC-16 (Widda) =====
-    private function kirimNotifikasiKeBuyer(int $id_pembeli): bool
-    {
-        Notifikasi::create([
-            'user_id' => $id_pembeli,
-            'judul' => 'Status Pesanan',
-            'pesan' => 'Pembayaran diverifikasi.',
-            'tipe' => 'status_pesanan',
-            'is_read' => false,
-        ]);
-
-        return true;
     }
 }

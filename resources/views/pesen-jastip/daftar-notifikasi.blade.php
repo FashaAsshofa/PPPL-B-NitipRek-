@@ -6,31 +6,25 @@
 @include('components.status-bar')<h1 class="flex items-center justify-center gap-2">
 @include('components.icon', ['name' => 'bell', 'class' => 'size-8']) Notifikasi</h1></header>
 <main class="pb-16">
-<a href="{{ url('/ui/progres?tahap=1') }}" class="nr-panel nr-row">
-<img width="46" src="{{ asset('images/maskot-tunggu.png') }}" alt="">
-<div class="flex-1"><b class="text-sm">Jastiper otw beli!</b>
-<p class="text-xs my-1">Jastiper saat ini lagi dalam perjalanan menuju lokasi.</p>
-<small>📍 Penyetan Podjok</small></div></a>
-<a href="{{ url('/ui/progres?tahap=2') }}" class="nr-panel nr-row">
-<img width="46" src="{{ asset('images/maskot-tunggu.png') }}" alt="">
-<div class="flex-1"><b class="text-sm">Jastiper nyampe di lokasi!</b>
-<p class="text-xs my-1">Jastiper saat ini udah sampai di lokasi pembelian.</p>
-<small>📍 Penyetan Podjok</small></div></a>
-<a href="{{ url('/ui/progres?tahap=3') }}" class="nr-panel nr-row">
-<img width="46" src="{{ asset('images/maskot-tunggu.png') }}" alt="">
-<div class="flex-1"><b class="text-sm">Pesanan telah diterima!</b>
-<p class="text-xs my-1">Pesanan telah berhasil diantarkan dengan selamat.</p>
-<small>📍 Penyetan Podjok</small></div></a>
-<a href="{{ url('/ui/progres?tahap=4') }}" class="nr-panel nr-row">
-<img width="46" src="{{ asset('images/maskot-tunggu.png') }}" alt="">
-<div class="flex-1"><b class="text-sm">Pesanan telah diterima!</b>
-<p class="text-xs my-1">Pesanan telah berhasil diantarkan dengan selamat.</p>
-<small>📍 Warkop 99</small></div></a>
-<a href="{{ url('/ui/progres?tahap=4') }}" class="nr-panel nr-row">
-<img width="46" src="{{ asset('images/maskot-tunggu.png') }}" alt="">
-<div class="flex-1"><b class="text-sm">Pesanan telah diterima!</b>
-<p class="text-xs my-1">Pesanan telah berhasil diantarkan dengan selamat.</p>
-<small>📍 Warung Tegal Gali</small></div></a></main>
+@forelse ($daftarNotifikasi as $notifikasi)
+    @php
+        // Notifikasi untuk jastiper membuka dashboard, untuk pembeli membuka progres pesanan.
+        $tujuan = match (true) {
+            ! $notifikasi->pesanan => route('pesanan.index'),
+            $notifikasi->pesanan->user_id === auth()->id() => route('pesanan.progres', $notifikasi->pesanan_id),
+            default => route('dashboard.calon-pembeli', $notifikasi->pesanan->postingan_jastip_id),
+        };
+    @endphp
+    <a href="{{ $tujuan }}" class="nr-panel nr-row">
+        <img width="46" src="{{ asset('images/maskot-tunggu.png') }}" alt="">
+        <div class="flex-1"><b class="text-sm">{{ $notifikasi->judul }}</b>
+        <p class="text-xs my-1">{{ $notifikasi->pesan }}</p>
+        <small>{{ $notifikasi->pesanan?->postinganJastip->judul }} {{ $notifikasi->created_at?->locale('id')->diffForHumans() }}</small></div>
+    </a>
+@empty
+    <p class="p-6 text-center text-[13px] text-mute">Belum ada notifikasi.</p>
+@endforelse
+</main>
 @endsection
 @section('bottom')
 @include('components.bottom-nav', ['active' => 'bell'])

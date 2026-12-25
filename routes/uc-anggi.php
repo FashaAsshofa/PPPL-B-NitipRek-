@@ -21,6 +21,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/rating/popup', [RatingController::class, 'tampilPopupRating'])->name('rating.popup');
     Route::post('/pesanan/{id_pesanan}/rating', [RatingController::class, 'simpanRating'])->whereNumber('id_pesanan')->name('rating.store');
 
+    Route::post('/pesanan/{id_pesanan}/batal', [PesananController::class, 'batalkanPesanan'])->whereNumber('id_pesanan')->name('pesanan.batal');
     // UC-11
     Route::get('/dashboard/jastip/{id_jastip}/calon-pembeli', [PesananController::class, 'getCalonPembeli'])->whereNumber('id_jastip')->name('dashboard.calon-pembeli');
 

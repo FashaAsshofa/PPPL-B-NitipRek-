@@ -27,4 +27,21 @@ class MetodePembayaran extends Model
     {
         return $this->hasMany(Pembayaran::class, 'metode_pembayaran_id');
     }
+
+    /** UC-15 (SD 7.1.1.2.3): simpan metode pembayaran sebuah postingan. */
+    public static function createMany(int $id_jastip, array $list_metode): bool
+    {
+        $postingan = PostinganJastip::with('user')->findOrFail($id_jastip);
+
+        $postingan->metodePembayaran()->createMany(
+            array_map(fn ($metode) => [
+                'nama_penerima' => $postingan->user->name,
+                'jenis' => $metode['jenis'],
+                'nomor_rekening' => $metode['nomor_rekening'] ?? null,
+                'gambar_qris' => $metode['gambar_qris'] ?? null,
+            ], array_values($list_metode))
+        );
+
+        return true;
+    }
 }
