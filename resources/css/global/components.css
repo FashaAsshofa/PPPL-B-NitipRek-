@@ -123,9 +123,11 @@
     .bottom-nav__item.is-active::after { content: ''; @apply absolute bottom-0 left-1/2 h-[3px] w-[47px] -translate-x-1/2 rounded-t-full bg-brand; }
 
     /* ---------- Tombol aksi melayang (+) ---------- */
-    .fab { @apply absolute right-[16px] bottom-[96px] z-30 flex size-[54px] items-center justify-center rounded-full bg-brand text-white shadow-[0_6px_16px_rgba(255,110,55,0.45)]; }
+    .fab {
+        @apply fixed bottom-[96px] z-30 flex size-[54px] items-center justify-center rounded-full bg-brand text-white shadow-[0_6px_16px_rgba(255,110,55,0.45)];
+        right: max(16px, calc(50% - 196.5px + 16px));
+    }
 }
-
 @layer components {
     .post-items-label { @apply mt-[14px] mb-2 text-[12px] font-bold text-navy; }
     .post-item { @apply flex h-[39px] items-center justify-between rounded-[12px] bg-surface px-3 text-[12px] font-semibold text-ink; }

@@ -56,7 +56,10 @@ class JastipController extends Controller
             ->filter(fn (PostinganJastip $jastip) => $jastip->kelompokDashboard() === $status)
             ->values();
 
-        return view('dashboard-jastip.dashboard-jastip', ['daftarJastip' => $daftarJastip, 'status' => $status]);
+        return view('dashboard-jastip.dashboard-jastip', [
+            'daftarJastip' => $daftarJastip,
+            'status' => $status,
+        ]);
     }
 
     // ===== UC-12 (Anggi) =====

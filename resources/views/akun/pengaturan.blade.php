@@ -4,7 +4,7 @@
 @section('content')
 <header class="nr-hero">
 @include('components.status-bar')<div class="pb-5">
-@include('components.icon', ['name' => 'user', 'class' => 'mx-auto size-24'])
+<img class="mx-auto w-32 rounded-full" src="{{ asset('images/avatar-fasha.png') }}" alt="Foto profil">
 <h2 class="text-2xl font-bold">{{ auth()->user()->name }}</h2>
 @if ($rating = auth()->user()->reviewDiterima()->avg('rating'))
 <span class="mt-2 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1">

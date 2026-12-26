@@ -5,16 +5,29 @@ namespace App\Http\Controllers;
 use App\Models\ReviewJastiper;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class RatingController extends Controller
 {
     // ===== UC-10 (Anggi) =====
-    public function tampilPopupRating(Request $request): RedirectResponse
+    public function tampilPopupRating(Request $request): View|RedirectResponse
     {
         // Popup rating berada di halaman progres pesanan yang sudah selesai.
-        return $request->filled('pesanan')
-            ? redirect()->route('pesanan.progres', (int) $request->query('pesanan'))
-            : redirect()->route('pesanan.status', 'selesai');
+        if ($request->filled('pesanan')) {
+            return redirect()->route('pesanan.progres', (int) $request->query('pesanan'));
+        }
+
+        if ($request->filled('pesanan_id')) {
+            $request->merge(['tahap' => 4]);
+
+            $pesanan = $request->user()->pesanan()
+                ->with(['postinganJastip.user', 'itemPesanan.itemJastip', 'alamatPengantaran', 'reviewJastiper'])
+                ->find($request->integer('pesanan_id'));
+
+            return view('pesanan.progres', ['pesanan' => $pesanan]);
+        }
+
+        return redirect()->route('pesanan.status', 'selesai');
     }
 
     // ===== UC-10 (Anggi) =====
@@ -38,6 +51,9 @@ class RatingController extends Controller
             ]
         );
 
-        return redirect()->route('pesanan.progres', $pesanan->id)->with('ok', 'Terima kasih atas penilaiannya.');
+        return redirect()->route('pesanan.progres', $pesanan->id)
+            ->with('status', 'Rating berhasil disimpan.')
+            ->with('ok', 'Terima kasih atas penilaiannya.')
+            ->with('tahap', 4);
     }
 }
