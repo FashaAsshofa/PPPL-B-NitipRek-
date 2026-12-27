@@ -34,6 +34,12 @@
                 <div class="order-card__chevron">@include('components.icon', ['name' => 'chevron-right', 'class' => 'size-[15px]'])</div>
             </a>
             @if ($pesanan->status === 'diproses')
+                <form method="post" action="{{ route('pesanan.tandai-diantar', $pesanan->id) }}">
+                    @csrf
+                    @method('PATCH')
+                    <button class="btn btn-primary">Mulai antar</button>
+                </form>
+            @elseif ($pesanan->status === 'diantar')
                 <form method="post" action="{{ route('dashboard.selesai', $pesanan->id) }}">
                     @csrf
                     <button class="btn btn-primary">Tandai Selesai</button>

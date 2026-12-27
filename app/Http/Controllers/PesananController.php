@@ -145,8 +145,8 @@ class PesananController extends Controller
     // ===== UC-13 (Widda) =====
     public function filterStatus(string $status): View
     {
-        // Tab di UI: belum, proses, selesai, batal. Nilai di database: menunggu, diproses, selesai, batal.
-        $statusDatabase = ['belum' => 'menunggu', 'proses' => 'diproses'][$status] ?? $status;
+        // Tab di UI: belum, proses, selesai, batal. Nilai di database: menunggu, diproses, diantar, selesai, batal.
+        $statusDatabase = ['belum' => 'menunggu', 'proses' => ['diproses', 'diantar']][$status] ?? $status;
 
         $list_pesanan = Pesanan::getByPembeliStatus(Auth::id(), $statusDatabase);
 

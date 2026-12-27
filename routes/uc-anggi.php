@@ -22,6 +22,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/pesanan/{id_pesanan}/rating', [RatingController::class, 'simpanRating'])->whereNumber('id_pesanan')->name('rating.store');
 
     Route::post('/pesanan/{id_pesanan}/batal', [PesananController::class, 'batalkanPesanan'])->whereNumber('id_pesanan')->name('pesanan.batal');
+    Route::patch('/pesanan/{id}/diantar', [DashboardJastipController::class, 'tandaiDiantar'])->whereNumber('id')->name('pesanan.tandai-diantar');
     // UC-11
     Route::get('/dashboard/jastip/{id_jastip}/calon-pembeli', [PesananController::class, 'getCalonPembeli'])->whereNumber('id_jastip')->name('dashboard.calon-pembeli');
 

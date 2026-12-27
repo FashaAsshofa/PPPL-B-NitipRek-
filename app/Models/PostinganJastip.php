@@ -45,7 +45,7 @@ class PostinganJastip extends Model
         $status = $this->pesanan->pluck('status');
 
         return match (true) {
-            $status->intersect(['menunggu', 'diproses'])->isNotEmpty() => 'proses',
+            $status->intersect(['menunggu', 'diproses', 'diantar'])->isNotEmpty() => 'proses',
             $status->contains('selesai') => 'selesai',
             default => 'gagal',
         };

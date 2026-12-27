@@ -75,11 +75,22 @@ class Pesanan extends Model
             ->get();
     }
 
-    /** UC-13 (SD 2.1.1.1): riwayat pesanan pembeli pada satu status. */
-    public static function getByPembeliStatus(int $id_akun, string $status): Collection
+    /** Tahap visual progres pesanan: selesai=4, diantar=3, diproses=2, selain itu=1. */
+    public function getTahapProgresAttribute(): int
+    {
+        return match ($this->status) {
+            'selesai' => 4,
+            'diantar' => 3,
+            'diproses' => 2,
+            default => 1,
+        };
+    }
+
+    /** UC-13 (SD 2.1.1.1): riwayat pesanan pembeli pada satu status (atau beberapa status). */
+    public static function getByPembeliStatus(int $id_akun, string|array $status): Collection
     {
         return static::where('user_id', $id_akun)
-            ->where('status', $status)
+            ->whereIn('status', (array) $status)
             ->with(['postinganJastip.user', 'itemPesanan.itemJastip', 'pembayaran'])
             ->latest('tgl_pesan')
             ->get();

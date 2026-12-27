@@ -16,6 +16,7 @@
         $menungguVerifikasi = $pesanan->pembayaran->contains('status_verifikasi', 'menunggu');
         [$labelStatus, $warna] = match ($pesanan->status) {
             'diproses' => ['Dalam proses', '#eead14'],
+            'diantar' => ['Dalam proses', '#eead14'],
             'selesai' => ['Selesai', '#31ac61'],
             'batal' => ['Batal', '#df4a58'],
             default => [$menungguVerifikasi ? 'Menunggu verifikasi' : 'Belum dibayar', '#333'],

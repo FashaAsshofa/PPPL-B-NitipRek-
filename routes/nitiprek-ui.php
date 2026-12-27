@@ -18,7 +18,7 @@ Route::prefix('pesen-jastip')->group(function () {
         $pesanan = auth()->user()?->pesanan()->find((int) session('pesanan_tunggu'));
 
         // Begitu jastiper memverifikasi, layar ini otomatis berganti ke "Jastip Di ACC!".
-        return view(in_array($pesanan?->status, ['diproses', 'selesai']) ? 'pesen-jastip.acc' : 'pesen-jastip.tunggu', ['pesanan' => $pesanan]);
+        return view(in_array($pesanan?->status, ['diproses', 'diantar', 'selesai']) ? 'pesen-jastip.acc' : 'pesen-jastip.tunggu', ['pesanan' => $pesanan]);
     })->name('pesen-jastip.tunggu');
 });
 

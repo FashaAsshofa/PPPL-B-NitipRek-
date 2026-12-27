@@ -41,6 +41,7 @@ class RatingController extends Controller
         $pesanan = $request->user()->pesanan()->with('postinganJastip')->findOrFail($id_pesanan);
 
         abort_unless($pesanan->status === 'selesai', 403, 'Rating hanya untuk pesanan yang sudah selesai.');
+        abort_if($pesanan->reviewJastiper()->exists(), 403, 'Penilaian sudah diberikan dan tidak bisa diubah.');
 
         ReviewJastiper::updateOrCreate(
             ['pesanan_id' => $pesanan->id],
