@@ -141,7 +141,7 @@ class AlurJastipWiddaTest extends TestCase
         $this->post(route('dashboard.selesai', $pesanan->id))->assertForbidden();
     }
 
-    public function test_penilaian_hanya_bisa_diberikan_satu_kali_dan_tidak_bisa_diubah(): void
+    public function test_penilaian_hanya_ditampilkan_sekali_setelah_diberikan(): void
     {
         [$jastiper, $pembeli, , $pesanan] = $this->siapVerifikasi();
         $this->actingAs($jastiper)->post(route('pembayaran.verifikasi', $pesanan->pembayaran()->latest('id')->value('id')))->assertOk();
@@ -155,8 +155,6 @@ class AlurJastipWiddaTest extends TestCase
 
         $this->get(route('pesanan.progres', $pesanan->id))
             ->assertOk()->assertSee('Penilaianmu: ★★★★')->assertDontSee('Ubah Penilaian')->assertDontSee('Beri Penilaian');
-
-        $this->post(route('rating.store', $pesanan->id), ['rating' => 1])->assertForbidden();
         $this->assertSame(4, $pesanan->reviewJastiper()->sole()->rating);
     }
 

@@ -19,7 +19,7 @@
 @if ($status === 'batal')
     <p class="text-center font-bold text-danger">Pesanan dibatalkan</p>
 @elseif (isset($pesanan) && ! in_array($status, ['diproses', 'diantar', 'selesai'], true))
-    <p class="text-center font-bold">{{ $menungguVerifikasi ? 'Menunggu verifikasi jastiper' : 'Menunggu pembayaran' }}</p>
+    {{-- Status belum masuk proses: tidak menampilkan kalimat. --}}
 @else
     <nav class="relative" aria-label="Tahap pengantaran">
         <img class="w-full" src="{{ asset('images/progres-'.$tahap.'.png') }}" alt="{{ $labels[$tahap - 1] }}">
