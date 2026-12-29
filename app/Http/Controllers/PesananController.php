@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Pesanan;
 use App\Models\PostinganJastip;
+use App\Services\GeokodeAlamat;
+use App\Services\ProgresPengantaran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -55,6 +57,9 @@ class PesananController extends Controller
         if (! $alamat) {
             return back()->withInput()->withErrors(['alamat' => 'Isi alamat pengantaran.']);
         }
+
+        // Koordinat tujuan diisi sekali saat alamat disimpan (geocode dari detail_alamat).
+        (new GeokodeAlamat)->isi($alamat);
 
         $pesanan = DB::transaction(function () use ($request, $user, $postingan, $alamat) {
             $total = (float) $postingan->biaya_jasa;
@@ -111,7 +116,10 @@ class PesananController extends Controller
             ->with(['postinganJastip.user', 'itemPesanan.itemJastip', 'alamatPengantaran', 'reviewJastiper'])
             ->findOrFail($id_pesanan);
 
-        return view('pesanan.progres', ['pesanan' => $pesanan]);
+        return view('pesanan.progres', [
+            'pesanan' => $pesanan,
+            'lokasiJastiper' => app(ProgresPengantaran::class)->lokasiTerakhir($pesanan->id),
+        ]);
     }
 
     // ===== UC-11 (Anggi) =====

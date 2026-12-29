@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardJastipController;
 use App\Http\Controllers\JastipController;
+use App\Http\Controllers\LokasiPengantaranController;
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\ProfileController;
@@ -22,7 +23,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/pesanan/{id_pesanan}/rating', [RatingController::class, 'simpanRating'])->whereNumber('id_pesanan')->name('rating.store');
 
     Route::post('/pesanan/{id_pesanan}/batal', [PesananController::class, 'batalkanPesanan'])->whereNumber('id_pesanan')->name('pesanan.batal');
-    Route::patch('/pesanan/{id}/diantar', [DashboardJastipController::class, 'tandaiDiantar'])->whereNumber('id')->name('pesanan.tandai-diantar');
+    Route::post('/pesanan/{id}/lokasi', [LokasiPengantaranController::class, 'simpan'])
+        ->whereNumber('id')->middleware('throttle:60,1')->name('pesanan.lokasi');
+    Route::get('/pesanan/{id}/lokasi', [LokasiPengantaranController::class, 'baca'])
+        ->whereNumber('id')->middleware('throttle:120,1')->name('pesanan.lokasi.baca');
     // UC-11
     Route::get('/dashboard/jastip/{id_jastip}/calon-pembeli', [PesananController::class, 'getCalonPembeli'])->whereNumber('id_jastip')->name('dashboard.calon-pembeli');
 

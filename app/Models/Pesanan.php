@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Cache;
 
 class Pesanan extends Model
 {
@@ -75,13 +76,16 @@ class Pesanan extends Model
             ->get();
     }
 
-    /** Tahap visual progres pesanan: selesai=4, diantar=3, diproses=2, selain itu=1. */
+    /**
+     * Tahap visual progres pesanan:
+     * selesai=4, diantar=3, diproses=2 bila jastiper sudah tiba di lokasi jastip (diproses=1 bila belum), selain itu=1.
+     */
     public function getTahapProgresAttribute(): int
     {
         return match ($this->status) {
             'selesai' => 4,
             'diantar' => 3,
-            'diproses' => 2,
+            'diproses' => Cache::has("pengantaran:dilokasi:{$this->id}") ? 2 : 1,
             default => 1,
         };
     }

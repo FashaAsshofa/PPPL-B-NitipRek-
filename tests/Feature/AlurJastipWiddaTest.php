@@ -96,22 +96,23 @@ class AlurJastipWiddaTest extends TestCase
         // UC-16
         $this->actingAs($jastiper)->get(route('pembayaran.buka', $pesanan->id))->assertOk()->assertSee('Mie Ayam');
         $this->post(route('pembayaran.verifikasi', $pesanan->pembayaran()->latest('id')->value('id')))
-            ->assertOk()->assertViewIs('dashboard-jastip.detail-jastip-pembeli')->assertSee($pembeli->name)->assertSee('Mulai antar');
+            ->assertOk()->assertViewIs('dashboard-jastip.detail-jastip-pembeli')->assertSee($pembeli->name)
+            ->assertSee('Belum')->assertDontSee('Mulai antar')->assertDontSee('Tandai Selesai')
+            ->assertDontSee('Pembayaran terverifikasi.');
         $this->assertSame('diproses', $pesanan->fresh()->status);
-        $this->assertSame(2, $pesanan->fresh()->tahap_progres);
+        // Di awal proses, progres masih tahap 1: "Jastiper menuju lokasi".
+        $this->assertSame(1, $pesanan->fresh()->tahap_progres);
         $this->assertSame('terverifikasi', $pesanan->pembayaran()->sole()->status_verifikasi);
         $this->assertDatabaseHas('notifikasi', ['user_id' => $pembeli->id, 'pesanan_id' => $pesanan->id]);
 
-        // Jastiper mulai mengantar, lalu menandai selesai; pembeli melihat progres dan bisa menilai.
-        $this->actingAs($jastiper)->patch(route('pesanan.tandai-diantar', $pesanan->id))->assertRedirect();
-        $this->assertSame('diantar', $pesanan->fresh()->status);
+        // Status diubah oleh server (bukan tombol di halaman jastiper); pembeli melihat progres dan bisa menilai.
+        $pesanan->update(['status' => 'diantar']);
         $this->assertSame(3, $pesanan->fresh()->tahap_progres);
-        $this->get(route('dashboard.pembeli', $jastip->id))->assertSee('Tandai Selesai')->assertDontSee('Mulai antar');
+        $this->get(route('dashboard.pembeli', $jastip->id))->assertDontSee('Mulai antar')->assertDontSee('Tandai Selesai');
         $this->actingAs($pembeli)->get(route('pesanan.progres', $pesanan->id))
             ->assertOk()->assertSee('progres-3.png')->assertDontSee('?tahap=');
 
-        $this->actingAs($jastiper)->post(route('dashboard.selesai', $pesanan->id));
-        $this->assertSame('selesai', $pesanan->fresh()->status);
+        $pesanan->update(['status' => 'selesai']);
         $this->assertSame(4, $pesanan->fresh()->tahap_progres);
 
         // UC-13
@@ -119,34 +120,25 @@ class AlurJastipWiddaTest extends TestCase
         $this->get(route('pesanan.status', 'belum'))->assertDontSee('Keliling Keputih');
     }
 
-    public function test_transisi_diantar_dan_selesai_hanya_untuk_pemilik_dan_urutan_yang_benar(): void
+    public function test_status_tidak_bisa_diubah_lewat_url_manual(): void
     {
         [$jastiper, $pembeli, , $pesanan] = $this->siapVerifikasi();
         $this->actingAs($jastiper)->post(route('pembayaran.verifikasi', $pesanan->pembayaran()->latest('id')->value('id')))->assertOk();
 
-        // Pembeli bukan pemilik postingan.
-        $this->actingAs($pembeli)->patch(route('pesanan.tandai-diantar', $pesanan->id))->assertNotFound();
-        $this->post(route('dashboard.selesai', $pesanan->id))->assertNotFound();
+        foreach ([$jastiper, $pembeli] as $pengguna) {
+            $this->actingAs($pengguna)->patch("/pesanan/{$pesanan->id}/diantar")->assertNotFound();
+            $this->actingAs($pengguna)->post("/dashboard/pesanan/{$pesanan->id}/selesai")->assertNotFound();
+        }
 
-        // Belum diantar, jadi tidak boleh langsung selesai.
-        $this->actingAs($jastiper)->post(route('dashboard.selesai', $pesanan->id))->assertForbidden();
         $this->assertSame('diproses', $pesanan->fresh()->status);
-
-        $this->patch(route('pesanan.tandai-diantar', $pesanan->id))->assertRedirect();
-        $this->assertSame('diantar', $pesanan->fresh()->status);
-        $this->patch(route('pesanan.tandai-diantar', $pesanan->id))->assertForbidden();
-
-        $this->post(route('dashboard.selesai', $pesanan->id))->assertRedirect();
-        $this->assertSame('selesai', $pesanan->fresh()->status);
-        $this->post(route('dashboard.selesai', $pesanan->id))->assertForbidden();
     }
 
     public function test_penilaian_hanya_ditampilkan_sekali_setelah_diberikan(): void
     {
         [$jastiper, $pembeli, , $pesanan] = $this->siapVerifikasi();
         $this->actingAs($jastiper)->post(route('pembayaran.verifikasi', $pesanan->pembayaran()->latest('id')->value('id')))->assertOk();
-        $this->patch(route('pesanan.tandai-diantar', $pesanan->id));
-        $this->post(route('dashboard.selesai', $pesanan->id));
+        $pesanan->update(['status' => 'diantar']);
+        $pesanan->update(['status' => 'selesai']);
 
         $this->actingAs($pembeli)->get(route('pesanan.progres', $pesanan->id))
             ->assertOk()->assertSee('Beri Penilaian')->assertDontSee('Penilaianmu:');

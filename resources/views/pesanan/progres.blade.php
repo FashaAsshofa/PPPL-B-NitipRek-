@@ -1,5 +1,8 @@
 @extends('layouts.app')
 @section('title', 'Progres Pesanan')
+@push('page-css')
+    @vite(['resources/css/pages/peta.css'])
+@endpush
 @section('content')
 @include('components.app-bar', ['title' => 'Pesanan', 'back' => route('pesanan.index')])
 @include('components.pesan')
@@ -26,7 +29,25 @@
     </nav>
 @endif
 <hr class="my-3 border-gray-200">
-@if ($tahap === 3 && $status !== 'batal')<img class="w-full rounded-xl mb-2" src="{{ asset('images/peta-pengantaran.png') }}" alt="Lokasi pengantaran">@endif
+@if ($tahap === 3 && $status !== 'batal')
+    @php
+        $alamatTujuan = $pesanan->alamatPengantaran ?? null;
+        $punyaTujuan = $alamatTujuan !== null && $alamatTujuan->punyaKoordinat();
+    @endphp
+    @if ($punyaTujuan)
+        {{-- Peta live: pin tujuan pembeli dan posisi terakhir jastiper (diperbarui tiap 3 detik). --}}
+        <div class="peta-pengantaran"
+            data-peta-pengantaran
+            data-tujuan-lat="{{ $alamatTujuan->latitude }}"
+            data-tujuan-lng="{{ $alamatTujuan->longitude }}"
+            data-jastiper-lat="{{ $lokasiJastiper['lat'] ?? '' }}"
+            data-jastiper-lng="{{ $lokasiJastiper['lng'] ?? '' }}"
+            data-lokasi-url="{{ route('pesanan.lokasi.baca', $pesanan->id) }}"
+            data-maskot-url="{{ asset('images/maskot-acc.png') }}"></div>
+    @else
+        <img class="w-full rounded-xl mb-2" src="{{ asset('images/peta-pengantaran.png') }}" alt="Lokasi pengantaran">
+    @endif
+@endif
 <p class="mb-1 text-sm font-bold">{{ optional($pesanan->postinganJastip ?? null)->judul }}</p>
 <p class="mb-3 text-xs text-gray-400">Diantar ke {{ optional($pesanan->alamatPengantaran ?? null)->detail_alamat }}</p>
 @foreach ($items as $baris)

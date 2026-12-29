@@ -11,7 +11,10 @@
     @include('components.app-bar', ['title' => 'Dashboard Jastip', 'back' => route('dashboard.jastip')])
     @include('components.pesan')
 
-    <main class="flex flex-col gap-[6px] px-4 pb-[70px]">
+    <main class="flex flex-col gap-[6px] px-4 pb-[70px]"
+        data-gps-token="{{ csrf_token() }}"
+        data-gps-template="{{ url('/pesanan') }}/:id/lokasi"
+        data-gps-pesanan='@json($daftarPembeli->whereIn('status', ['diproses', 'diantar'])->pluck('id')->values())'>
         @forelse ($daftarPembeli as $pesanan)
             <a href="{{ route('dashboard.alamat', $pesanan->id) }}" class="order-card">
                 <div class="order-card__head">
@@ -33,18 +36,6 @@
                 <div class="order-card__total"><span class="rp">Rp</span><span>@include('components.rupiah', ['nilai' => $pesanan->total_bayar])</span></div>
                 <div class="order-card__chevron">@include('components.icon', ['name' => 'chevron-right', 'class' => 'size-[15px]'])</div>
             </a>
-            @if ($pesanan->status === 'diproses')
-                <form method="post" action="{{ route('pesanan.tandai-diantar', $pesanan->id) }}">
-                    @csrf
-                    @method('PATCH')
-                    <button class="btn btn-primary">Mulai antar</button>
-                </form>
-            @elseif ($pesanan->status === 'diantar')
-                <form method="post" action="{{ route('dashboard.selesai', $pesanan->id) }}">
-                    @csrf
-                    <button class="btn btn-primary">Tandai Selesai</button>
-                </form>
-            @endif
         @empty
             <p class="p-4 text-center text-[13px] text-mute">Belum ada pembeli terverifikasi.</p>
         @endforelse

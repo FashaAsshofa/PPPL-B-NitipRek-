@@ -2,9 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Notifikasi;
 use App\Models\Pesanan;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -38,43 +36,6 @@ class DashboardJastipController extends Controller
             'alamatPengantaran' => $pesanan->alamatPengantaran,
             'itemPesanan' => $pesanan->itemPesanan,
         ]);
-    }
-
-    // ===== Tambahan: jastiper mulai mengantar pesanan =====
-    public function tandaiDiantar(int $id): RedirectResponse
-    {
-        // Hanya pesanan pada postingan milik jastiper yang sedang login.
-        $pesanan = Pesanan::whereHas('postinganJastip', fn ($query) => $query->where('user_id', Auth::id()))
-            ->findOrFail($id);
-
-        abort_unless($pesanan->status === 'diproses', 403, 'Hanya pesanan yang sedang diproses yang bisa mulai diantar.');
-
-        $pesanan->update(['status' => 'diantar']);
-
-        return back()->with('ok', 'Pesanan mulai diantar.');
-    }
-
-    // ===== Tambahan: jastiper menandai pesanan selesai =====
-    public function tandaiSelesai(int $id): RedirectResponse
-    {
-        // Hanya pesanan pada postingan milik jastiper yang sedang login.
-        $pesanan = Pesanan::whereHas('postinganJastip', fn ($query) => $query->where('user_id', Auth::id()))
-            ->findOrFail($id);
-
-        abort_unless($pesanan->status === 'diantar', 403, 'Hanya pesanan yang sedang diantar yang bisa diselesaikan.');
-
-        $pesanan->update(['status' => 'selesai']);
-
-        Notifikasi::create([
-            'user_id' => $pesanan->user_id,
-            'pesanan_id' => $pesanan->id,
-            'judul' => 'Status Pesanan',
-            'pesan' => 'Pesananmu sudah selesai. Jangan lupa beri penilaian ya!',
-            'tipe' => 'status_pesanan',
-            'is_read' => false,
-        ]);
-
-        return back()->with('ok', 'Pesanan ditandai selesai.');
     }
 
     // ===== UC-08 (Aiman) =====
