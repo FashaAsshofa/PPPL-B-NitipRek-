@@ -104,6 +104,53 @@ class AlurPesananTest extends TestCase
         Storage::disk('public')->assertExists($pembayaran->bukti_bayar);
     }
 
+    public function test_halaman_bayar_dan_popup_upload_menampilkan_nomor_rekening(): void
+    {
+        $pembeli = $this->pembeli();
+        $pesanan = Pesanan::where('user_id', $pembeli->id)->firstOrFail();
+
+        // Rekening dari metode pembayaran transfer milik jastip.
+        foreach (['pembayaran.show', 'pembayaran.bukti'] as $rute) {
+            $this->actingAs($pembeli)->get(route($rute, $pesanan->id))
+                ->assertOk()
+                ->assertSee('BANK DUMMY')
+                ->assertSee('1234567890');
+        }
+
+        // Jastip yang hanya punya QRIS tetap menampilkan contoh rekening dari Figma.
+        $jastip = PostinganJastip::create([
+            'user_id' => User::where('username', 'rina')->sole()->id,
+            'judul' => 'Jastip QRIS Saja',
+            'deskripsi' => 'Uji rekening',
+            'deadline' => now()->addHours(3),
+            'biaya_jasa' => 2000,
+            'status_jastip' => 'buka',
+        ]);
+        $jastip->metodePembayaran()->create([
+            'nama_penerima' => 'Rina Maharani',
+            'jenis' => 'qris',
+        ]);
+        $pesananQris = Pesanan::create([
+            'user_id' => $pembeli->id,
+            'postingan_jastip_id' => $jastip->id,
+            'alamat_pengantaran_id' => $pesanan->alamat_pengantaran_id,
+            'status' => 'menunggu',
+            'total_bayar' => 12000,
+            'tgl_pesan' => now(),
+        ]);
+
+        foreach (['pembayaran.show', 'pembayaran.bukti'] as $rute) {
+            $this->actingAs($pembeli)->get(route($rute, $pesananQris->id))
+                ->assertOk()
+                ->assertSee('BNI')
+                ->assertSee('5052626888')
+                ->assertSee('ShopeePay')
+                ->assertSee('95955585855')
+                ->assertSee('Gopay')
+                ->assertSee('0859441252658');
+        }
+    }
+
     public function test_pesanan_milik_orang_lain_tidak_bisa_dibuka(): void
     {
         $pesananBudi = Pesanan::where('user_id', $this->pembeli()->id)->firstOrFail();
