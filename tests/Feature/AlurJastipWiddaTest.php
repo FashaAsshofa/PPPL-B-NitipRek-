@@ -149,7 +149,8 @@ class AlurJastipWiddaTest extends TestCase
         $this->post(route('rating.store', $pesanan->id), ['rating' => 4])->assertRedirectToRoute('pesanan.progres', $pesanan->id);
 
         $this->get(route('pesanan.progres', $pesanan->id))
-            ->assertOk()->assertSee('Penilaianmu: ★★★★')->assertDontSee('Ubah Penilaian')->assertDontSee('Beri Penilaian');
+            ->assertOk()->assertSee('Penilaianmu: ★★★★')->assertDontSee('Ubah Penilaian')->assertDontSee('Beri Penilaian')
+            ->assertDontSee('Rating berhasil disimpan.')->assertDontSee('Terima kasih atas penilaiannya.');
         $this->assertSame(4, $pesanan->reviewJastiper()->sole()->rating);
     }
 

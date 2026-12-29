@@ -49,9 +49,6 @@ class RatingController extends Controller
             ]
         );
 
-        return redirect()->route('pesanan.progres', $pesanan->id)
-            ->with('status', 'Rating berhasil disimpan.')
-            ->with('ok', 'Terima kasih atas penilaiannya.')
-            ->with('tahap', 4);
+        return redirect()->route('pesanan.progres', $pesanan->id);
     }
 }
