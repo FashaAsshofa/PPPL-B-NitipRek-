@@ -143,8 +143,6 @@ class PembayaranController extends Controller
                 ->withErrors(['verifikasi' => 'Belum ada bukti pembayaran yang bisa diverifikasi.']);
         }
 
-        session()->now('status', 'Pembayaran terverifikasi.');
-
         $jastip = $pesanan->postinganJastip;
         $daftarPembeli = $jastip->pesanan()
             ->with(['user', 'alamatPengantaran', 'itemPesanan.itemJastip'])
