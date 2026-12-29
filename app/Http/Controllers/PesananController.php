@@ -58,7 +58,8 @@ class PesananController extends Controller
             return back()->withInput()->withErrors(['alamat' => 'Isi alamat pengantaran.']);
         }
 
-        // Koordinat tujuan diisi sekali saat alamat disimpan (geocode dari detail_alamat).
+        // Tambahan UC-10 (Anggi - Melihat Status Pesanan): geocode koordinat alamat
+        // saat pesanan baru dibuat agar status GPS & peta live berfungsi.
         (new GeokodeAlamat)->isi($alamat);
 
         $pesanan = DB::transaction(function () use ($request, $user, $postingan, $alamat) {
@@ -154,6 +155,7 @@ class PesananController extends Controller
     public function filterStatus(string $status): View
     {
         // Tab di UI: belum, proses, selesai, batal. Nilai di database: menunggu, diproses, diantar, selesai, batal.
+        // Tambahan UC-10 (Anggi): status diantar ikut masuk tab proses.
         $statusDatabase = ['belum' => 'menunggu', 'proses' => ['diproses', 'diantar']][$status] ?? $status;
 
         $list_pesanan = Pesanan::getByPembeliStatus(Auth::id(), $statusDatabase);

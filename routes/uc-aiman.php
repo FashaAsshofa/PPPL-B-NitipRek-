@@ -11,6 +11,7 @@ use App\Http\Controllers\TemplateJastipController;
 use Illuminate\Support\Facades\Route;
 
 // Route Aiman: UC-05 sampai UC-08.
+// Tambahan UC-10 (Anggi): route dashboard.selesai (ubah status manual) dihapus; status otomatis dari GPS.
 
 Route::middleware('auth')->group(function () {
     // UC-05

@@ -44,6 +44,7 @@ class PostinganJastip extends Model
 
         $status = $this->pesanan->pluck('status');
 
+        // Tambahan UC-10 (Anggi): status diantar masih dianggap proses.
         return match (true) {
             $status->intersect(['menunggu', 'diproses', 'diantar'])->isNotEmpty() => 'proses',
             $status->contains('selesai') => 'selesai',
@@ -62,8 +63,9 @@ class PostinganJastip extends Model
     }
 
     /**
-     * Daftar rekening transfer milik postingan dalam bentuk [bank/e-wallet, nomor].
-     * Bila jastiper belum mengisi rekening transfer, pakai contoh dari desain Figma.
+     * Revisi tampilan pembayaran (Anggi): daftar rekening transfer milik postingan
+     * dalam bentuk [bank/e-wallet, nomor]. Bila jastiper belum mengisi rekening
+     * transfer, pakai contoh dari desain Figma.
      *
      * @return array<int, array{0: string, 1: string}>
      */

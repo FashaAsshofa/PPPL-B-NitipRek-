@@ -9,6 +9,9 @@ use Illuminate\View\View;
 
 class DashboardJastipController extends Controller
 {
+    // Catatan UC-10 (Anggi - Melihat Status Pesanan): method tandaiDiantar & tandaiSelesai
+    // (ubah status manual) sudah dihapus; status kini otomatis dari GPS lewat ProgresPengantaran.
+
     // ===== UC-08 (Aiman) =====
     public function index_pembeli(int $id): View
     {

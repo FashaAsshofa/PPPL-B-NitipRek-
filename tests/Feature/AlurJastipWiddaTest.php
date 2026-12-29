@@ -95,17 +95,18 @@ class AlurJastipWiddaTest extends TestCase
 
         // UC-16
         $this->actingAs($jastiper)->get(route('pembayaran.buka', $pesanan->id))->assertOk()->assertSee('Mie Ayam');
+        // Revisi Anggi: tombol ubah status manual dan banner "Pembayaran terverifikasi." dihapus.
         $this->post(route('pembayaran.verifikasi', $pesanan->pembayaran()->latest('id')->value('id')))
             ->assertOk()->assertViewIs('dashboard-jastip.detail-jastip-pembeli')->assertSee($pembeli->name)
             ->assertSee('Belum')->assertDontSee('Mulai antar')->assertDontSee('Tandai Selesai')
             ->assertDontSee('Pembayaran terverifikasi.');
         $this->assertSame('diproses', $pesanan->fresh()->status);
-        // Di awal proses, progres masih tahap 1: "Jastiper menuju lokasi".
+        // Tambahan UC-10 (Anggi): di awal proses, progres masih tahap 1 ("Jastiper menuju lokasi").
         $this->assertSame(1, $pesanan->fresh()->tahap_progres);
         $this->assertSame('terverifikasi', $pesanan->pembayaran()->sole()->status_verifikasi);
         $this->assertDatabaseHas('notifikasi', ['user_id' => $pembeli->id, 'pesanan_id' => $pesanan->id]);
 
-        // Status diubah oleh server (bukan tombol di halaman jastiper); pembeli melihat progres dan bisa menilai.
+        // Tambahan UC-10 (Anggi): status diubah oleh server (bukan tombol di halaman jastiper); pembeli melihat progres dan bisa menilai.
         $pesanan->update(['status' => 'diantar']);
         $this->assertSame(3, $pesanan->fresh()->tahap_progres);
         $this->get(route('dashboard.pembeli', $jastip->id))->assertDontSee('Mulai antar')->assertDontSee('Tandai Selesai');
@@ -122,6 +123,7 @@ class AlurJastipWiddaTest extends TestCase
 
     public function test_status_tidak_bisa_diubah_lewat_url_manual(): void
     {
+        // Tambahan UC-10 (Anggi): status hanya berubah lewat GPS, bukan URL manual.
         [$jastiper, $pembeli, , $pesanan] = $this->siapVerifikasi();
         $this->actingAs($jastiper)->post(route('pembayaran.verifikasi', $pesanan->pembayaran()->latest('id')->value('id')))->assertOk();
 
@@ -135,6 +137,7 @@ class AlurJastipWiddaTest extends TestCase
 
     public function test_penilaian_hanya_ditampilkan_sekali_setelah_diberikan(): void
     {
+        // Tambahan UC-10 (Anggi): penilaian hanya bisa diberikan sekali (tombol ubah penilaian dihapus).
         [$jastiper, $pembeli, , $pesanan] = $this->siapVerifikasi();
         $this->actingAs($jastiper)->post(route('pembayaran.verifikasi', $pesanan->pembayaran()->latest('id')->value('id')))->assertOk();
         $pesanan->update(['status' => 'diantar']);
@@ -219,7 +222,7 @@ class AlurJastipWiddaTest extends TestCase
             $this->get(route('pesanan.status', $tab))->assertOk()->assertViewHas('list_pesanan', fn ($list) => $list->isEmpty());
         }
 
-        // Tab "Dalam proses" mencakup baik diproses maupun diantar.
+        // Tambahan UC-10 (Anggi): tab "Dalam proses" mencakup baik diproses maupun diantar.
         $this->actingAs($jastiper)->post(route('pembayaran.verifikasi', $pesanan->pembayaran()->latest('id')->value('id')))->assertOk();
         foreach (['diproses', 'diantar'] as $statusProses) {
             $pesanan->update(['status' => $statusProses]);

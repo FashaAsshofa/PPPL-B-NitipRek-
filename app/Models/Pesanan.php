@@ -93,6 +93,7 @@ class Pesanan extends Model
     /** UC-13 (SD 2.1.1.1): riwayat pesanan pembeli pada satu status (atau beberapa status). */
     public static function getByPembeliStatus(int $id_akun, string|array $status): Collection
     {
+        // Tambahan UC-10 (Anggi): tab proses mencakup status diproses dan diantar.
         return static::where('user_id', $id_akun)
             ->whereIn('status', (array) $status)
             ->with(['postinganJastip.user', 'itemPesanan.itemJastip', 'pembayaran'])

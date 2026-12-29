@@ -106,6 +106,7 @@ class AlurPesananTest extends TestCase
 
     public function test_halaman_bayar_dan_popup_upload_menampilkan_nomor_rekening(): void
     {
+        // Revisi tampilan pembayaran (Anggi): nomor rekening tujuan transfer tampil di halaman bayar & popup bukti.
         $pembeli = $this->pembeli();
         $pesanan = Pesanan::where('user_id', $pembeli->id)->firstOrFail();
 
