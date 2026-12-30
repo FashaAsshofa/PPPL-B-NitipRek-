@@ -1,3 +1,4 @@
+{{-- 1: Buka halaman riwayat_pesanan --}}
 @extends('layouts.app')
 @section('title', 'Pesanan')
 @section('hide_status_bar', true)
@@ -39,6 +40,7 @@
             @if ($pesanan->status === 'menunggu' && ! $menungguVerifikasi)
                 <a class="text-[11px] font-bold text-brand" href="{{ route('pembayaran.show', $pesanan->id) }}">Bayar sekarang ›</a>
             @else
+                {{-- 2: Klik tombol "Lihat Detail" --}}
                 <a class="text-[10px]" href="{{ route('pesanan.progres', $pesanan->id) }}">Lihat detail pesanan ›</a>
             @endif
         </div>

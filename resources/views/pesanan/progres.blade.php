@@ -1,3 +1,5 @@
+{{-- 2.1.1.1.1.1: Load view progress_jastip --}}
+{{-- 2.1.1.1.1.1.1: Tampilkan progress jastip (driver sampai) --}}
 @extends('layouts.app')
 @section('title', 'Progres Pesanan')
 @push('page-css')
@@ -60,10 +62,15 @@
     @if ($pesanan->reviewJastiper)
         <p class="nr-action">Penilaianmu: {{ str_repeat('★', $pesanan->reviewJastiper->rating) }}</p>
     @else
+        {{-- 3: Klik tombol "Beri Penilaian" --}}
         <button class="nr-action" onclick="document.querySelector('#rating').showModal()">Beri Penilaian</button>
+        {{-- 3.1.1.1: Load view popup_rating_jastip --}}
+        {{-- 3.1.1.1.1: tampilkan popup rating --}}
         <dialog id="rating">
+        {{-- 4.1: Panggil Method Simpan Rating ke Server --}}
         <form method="post" action="{{ route('rating.store', $pesanan->id) }}" class="nr-rating">@csrf<b>Beri Penilaian</b>
         <div class="flex justify-center my-2">
+        {{-- 4: Pilih rating (bintang) --}}
         @foreach (range(1, 5) as $star)<label>
         <input class="sr-only" type="radio" name="rating" value="{{ $star }}" aria-label="{{ $star }} bintang" required><span>☆</span></label>
         @endforeach

@@ -112,11 +112,14 @@ class PesananController extends Controller
     // ===== UC-10 (Anggi) =====
     public function getStatusProgress(int $id_pesanan): View
     {
+        // 2.1.1: getStatusProgress(id_pesanan)
         // Hanya pesanan milik pembeli yang sedang login.
+        // 2.1.1.1: Ambil data pesanan
         $pesanan = Auth::user()->pesanan()
             ->with(['postinganJastip.user', 'itemPesanan.itemJastip', 'alamatPengantaran', 'reviewJastiper'])
             ->findOrFail($id_pesanan);
 
+        // 2.1.1.1.1.1: Load view progress_jastip
         return view('pesanan.progres', [
             'pesanan' => $pesanan,
             'lokasiJastiper' => app(ProgresPengantaran::class)->lokasiTerakhir($pesanan->id),
@@ -126,17 +129,21 @@ class PesananController extends Controller
     // ===== UC-11 (Anggi) =====
     public function getCalonPembeli(int $id_jastip): View
     {
+        // 1.1.1: getCalonPembeli(id_jastip)
         // Hanya jastip milik pengguna yang sedang login.
         $jastip = Auth::user()->postinganJastip()->findOrFail($id_jastip);
 
+        // 1.1.1.1: Ambil data_pesanan berdasarkan id_jastip
         // Calon pembeli = pesanan yang belum diverifikasi. Yang sudah diverifikasi ada di tab Pembeli.
         $daftarPesanan = $jastip->pesanan()
             ->where('status', 'menunggu')
+            // 1.1.1.1.1.1: Ambil data_bukti_bayar berdasarkan id_pesanan
             ->with(['user', 'pembayaran', 'itemPesanan.itemJastip'])
             ->whereDoesntHave('pembayaran', fn ($query) => $query->where('status_verifikasi', 'terverifikasi'))
             ->latest()
             ->get();
 
+        // 1.1.1.1.1.1.1.1: Load view detail_jastip_calon_pembeli
         return view('dashboard-jastip.detail-jastip-calon-pembeli', [
             'jastip' => $jastip,
             'daftarPesanan' => $daftarPesanan,
@@ -148,6 +155,7 @@ class PesananController extends Controller
     {
         $list_pesanan = Pesanan::getByPembeli(Auth::id());
 
+        // 1: Buka halaman riwayat_pesanan
         return view('pesanan.riwayat', ['list_pesanan' => $list_pesanan]);
     }
 
@@ -160,6 +168,7 @@ class PesananController extends Controller
 
         $list_pesanan = Pesanan::getByPembeliStatus(Auth::id(), $statusDatabase);
 
+        // 1: Buka halaman riwayat_pesanan
         return view('pesanan.riwayat', ['list_pesanan' => $list_pesanan, 'status' => $status]);
     }
 

@@ -53,6 +53,7 @@ Route::prefix('dashboard-jastip')->group(function () {
 Route::redirect('/ui/login', '/login');
 Route::redirect('/ui/daftar', '/register');
 Route::redirect('/ui/akun', '/profil');
+// 1: Buka halaman profil
 Route::view('/ui/pengaturan', 'akun.pengaturan')->middleware('auth')->name('pengaturan');
 Route::view('/ui/disimpan', 'pesen-jastip.disimpan');
 Route::get('/ui/notifikasi', fn () => view('pesen-jastip.daftar-notifikasi', [

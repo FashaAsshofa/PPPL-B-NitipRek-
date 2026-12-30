@@ -1,4 +1,5 @@
 {{-- Figma: 6.2 Detail Jastip (226:8908) --}}
+{{-- 1.1.1.1.1.1.1.1: Load View detail_jastip --}}
 @extends('layouts.app')
 
 @section('title', 'Dashboard Jastip — Detail')
