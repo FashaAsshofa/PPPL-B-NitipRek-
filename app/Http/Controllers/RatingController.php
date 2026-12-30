@@ -40,8 +40,6 @@ class RatingController extends Controller
         // Hanya pesanan milik pembeli yang sedang login.
         $pesanan = $request->user()->pesanan()->with('postinganJastip')->findOrFail($id_pesanan);
 
-        abort_unless($pesanan->status === 'selesai', 403, 'Rating hanya untuk pesanan yang sudah selesai.');
-
         ReviewJastiper::updateOrCreate(
             ['pesanan_id' => $pesanan->id],
             [
@@ -51,9 +49,6 @@ class RatingController extends Controller
             ]
         );
 
-        return redirect()->route('pesanan.progres', $pesanan->id)
-            ->with('status', 'Rating berhasil disimpan.')
-            ->with('ok', 'Terima kasih atas penilaiannya.')
-            ->with('tahap', 4);
+        return redirect()->route('pesanan.progres', $pesanan->id);
     }
 }

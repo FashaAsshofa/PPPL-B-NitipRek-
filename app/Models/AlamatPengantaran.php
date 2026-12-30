@@ -15,7 +15,25 @@ class AlamatPengantaran extends Model
         'label',
         'penerima',
         'detail_alamat',
+        'latitude',
+        'longitude',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'latitude' => 'float',
+            'longitude' => 'float',
+        ];
+    }
+
+    /** Koordinat valid: tidak kosong dan bukan (0, 0) yang berarti belum di-geocode. */
+    public function punyaKoordinat(): bool
+    {
+        return $this->latitude !== null
+            && $this->longitude !== null
+            && ! ((float) $this->latitude === 0.0 && (float) $this->longitude === 0.0);
+    }
 
     public function user(): BelongsTo
     {

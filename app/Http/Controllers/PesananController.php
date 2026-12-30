@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Pesanan;
 use App\Models\PostinganJastip;
+use App\Services\GeokodeAlamat;
+use App\Services\ProgresPengantaran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -55,6 +57,10 @@ class PesananController extends Controller
         if (! $alamat) {
             return back()->withInput()->withErrors(['alamat' => 'Isi alamat pengantaran.']);
         }
+
+        // Tambahan UC-10 (Anggi - Melihat Status Pesanan): geocode koordinat alamat
+        // saat pesanan baru dibuat agar status GPS & peta live berfungsi.
+        (new GeokodeAlamat)->isi($alamat);
 
         $pesanan = DB::transaction(function () use ($request, $user, $postingan, $alamat) {
             $total = (float) $postingan->biaya_jasa;
@@ -111,7 +117,10 @@ class PesananController extends Controller
             ->with(['postinganJastip.user', 'itemPesanan.itemJastip', 'alamatPengantaran', 'reviewJastiper'])
             ->findOrFail($id_pesanan);
 
-        return view('pesanan.progres', ['pesanan' => $pesanan]);
+        return view('pesanan.progres', [
+            'pesanan' => $pesanan,
+            'lokasiJastiper' => app(ProgresPengantaran::class)->lokasiTerakhir($pesanan->id),
+        ]);
     }
 
     // ===== UC-11 (Anggi) =====
@@ -145,8 +154,9 @@ class PesananController extends Controller
     // ===== UC-13 (Widda) =====
     public function filterStatus(string $status): View
     {
-        // Tab di UI: belum, proses, selesai, batal. Nilai di database: menunggu, diproses, selesai, batal.
-        $statusDatabase = ['belum' => 'menunggu', 'proses' => 'diproses'][$status] ?? $status;
+        // Tab di UI: belum, proses, selesai, batal. Nilai di database: menunggu, diproses, diantar, selesai, batal.
+        // Tambahan UC-10 (Anggi): status diantar ikut masuk tab proses.
+        $statusDatabase = ['belum' => 'menunggu', 'proses' => ['diproses', 'diantar']][$status] ?? $status;
 
         $list_pesanan = Pesanan::getByPembeliStatus(Auth::id(), $statusDatabase);
 

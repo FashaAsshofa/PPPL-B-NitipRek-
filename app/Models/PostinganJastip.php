@@ -44,8 +44,9 @@ class PostinganJastip extends Model
 
         $status = $this->pesanan->pluck('status');
 
+        // Tambahan UC-10 (Anggi): status diantar masih dianggap proses.
         return match (true) {
-            $status->intersect(['menunggu', 'diproses'])->isNotEmpty() => 'proses',
+            $status->intersect(['menunggu', 'diproses', 'diantar'])->isNotEmpty() => 'proses',
             $status->contains('selesai') => 'selesai',
             default => 'gagal',
         };

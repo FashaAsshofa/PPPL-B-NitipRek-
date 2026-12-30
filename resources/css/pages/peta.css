@@ -13,3 +13,47 @@
     aspect-ratio: 1;
 }
 .map-marker-pin { @apply absolute left-[63.7%] top-[64.5%] w-[14.3%] text-brand drop-shadow-[0_4px_3px_rgba(0,0,0,0.15)]; }
+
+/* Peta live di halaman progres pembeli (tahap "Jastiper menuju lokasimu"). */
+.peta-pengantaran {
+    @apply relative mb-2 w-full overflow-hidden rounded-xl bg-[#f4f3f1];
+    aspect-ratio: 304 / 275;
+    isolation: isolate;
+    z-index: 0;
+}
+.peta-pengantaran .leaflet-container { font-family: inherit; background: #f4f3f1; }
+.peta-pengantaran .leaflet-tile-pane { filter: saturate(.5) brightness(1.12) contrast(.82); }
+.peta-pengantaran .leaflet-control-attribution {
+    padding: 0 4px;
+    background: rgba(255, 255, 255, .7);
+    color: #8a8a8a;
+    font-size: 8px;
+    line-height: 1.4;
+}
+.peta-pengantaran .leaflet-control-attribution a { color: #8a8a8a; }
+
+/* Penanda Leaflet memakai HTML sendiri, bukan gambar pin bawaan. */
+.peta-marka { background: transparent; border: 0; }
+.peta-jastiper { position: relative; height: 100%; width: 100%; }
+.peta-jastiper__foto {
+    height: 56px;
+    width: 56px;
+    border-radius: 9999px;
+    object-fit: cover;
+    mix-blend-mode: multiply;
+    filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .12));
+}
+.peta-jastiper__makan {
+    @apply absolute flex items-center justify-center bg-white text-brand;
+    left: 42px;
+    top: 22px;
+    width: 27px;
+    height: 27px;
+    transform: rotate(12deg);
+    border: 2.5px solid #1f1f1f;
+    border-radius: 6px;
+    box-shadow: 0 3px 5px rgba(0, 0, 0, .14);
+}
+.peta-jastiper__makan svg { height: 16px; width: 16px; }
+.peta-tujuan { height: 100%; width: 100%; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .15)); }
+.peta-tujuan svg { height: 100%; width: 100%; }

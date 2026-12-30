@@ -11,12 +11,12 @@ use App\Http\Controllers\TemplateJastipController;
 use Illuminate\Support\Facades\Route;
 
 // Route Aiman: UC-05 sampai UC-08.
+// Tambahan UC-10 (Anggi): route dashboard.selesai (ubah status manual) dihapus; status otomatis dari GPS.
 
 Route::middleware('auth')->group(function () {
     // UC-05
     Route::get('/jastip', [JastipController::class, 'index_timeline'])->name('jastip.index');
     Route::get('/jastip/{id}', [JastipController::class, 'show_timeline'])->whereNumber('id')->name('jastip.show');
-        Route::post('/dashboard/pesanan/{id}/selesai', [DashboardJastipController::class, 'tandaiSelesai'])->whereNumber('id')->name('dashboard.selesai');
 
     // UC-06
     Route::get('/jastip/{id}/kustomisasi', [PesananController::class, 'show_kustomisasi'])->whereNumber('id')->name('pesanan.kustomisasi');

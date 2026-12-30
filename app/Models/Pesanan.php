@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Cache;
 
 class Pesanan extends Model
 {
@@ -75,11 +76,26 @@ class Pesanan extends Model
             ->get();
     }
 
-    /** UC-13 (SD 2.1.1.1): riwayat pesanan pembeli pada satu status. */
-    public static function getByPembeliStatus(int $id_akun, string $status): Collection
+    /**
+     * Tahap visual progres pesanan:
+     * selesai=4, diantar=3, diproses=2 bila jastiper sudah tiba di lokasi jastip (diproses=1 bila belum), selain itu=1.
+     */
+    public function getTahapProgresAttribute(): int
     {
+        return match ($this->status) {
+            'selesai' => 4,
+            'diantar' => 3,
+            'diproses' => Cache::has("pengantaran:dilokasi:{$this->id}") ? 2 : 1,
+            default => 1,
+        };
+    }
+
+    /** UC-13 (SD 2.1.1.1): riwayat pesanan pembeli pada satu status (atau beberapa status). */
+    public static function getByPembeliStatus(int $id_akun, string|array $status): Collection
+    {
+        // Tambahan UC-10 (Anggi): tab proses mencakup status diproses dan diantar.
         return static::where('user_id', $id_akun)
-            ->where('status', $status)
+            ->whereIn('status', (array) $status)
             ->with(['postinganJastip.user', 'itemPesanan.itemJastip', 'pembayaran'])
             ->latest('tgl_pesan')
             ->get();
