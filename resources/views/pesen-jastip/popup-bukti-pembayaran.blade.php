@@ -14,8 +14,6 @@
         {{-- Dari PembayaranController@show_pilih_foto ($pesanan): form unggah bukti pembayaran. --}}
         @php
             $daftarMetode = $pesanan->postinganJastip->metodePembayaran;
-            // Revisi tampilan pembayaran (Anggi): daftar rekening tujuan transfer dari model.
-            $rekening = $pesanan->postinganJastip->daftarRekeningTransfer();
         @endphp
         {{-- Halaman Pembayaran tetap tampil di belakang popup. --}}
         @include('pesen-jastip.partials.bayar-jastip')
@@ -38,13 +36,6 @@
                         </select>
                     </label>
                 @endif
-
-                {{-- Revisi tampilan pembayaran (Anggi): nomor rekening tujuan transfer ditampilkan juga di dalam popup sebelum memilih foto bukti. --}}
-                <div class="pay-accounts !mt-0 !mb-3">
-                    @foreach ($rekening as [$bank, $nomor])
-                        <div class="pay-account"><span>{{ $bank }}</span><span>{{ $nomor }}</span></div>
-                    @endforeach
-                </div>
 
                 <label class="order-note">
                     <input type="file" name="bukti_bayar" accept="image/png,image/jpeg" required class="w-full">

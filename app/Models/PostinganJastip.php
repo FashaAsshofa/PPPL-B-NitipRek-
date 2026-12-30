@@ -62,37 +62,6 @@ class PostinganJastip extends Model
         return $this->hasMany(ItemJastip::class, 'postingan_jastip_id');
     }
 
-    /**
-     * Revisi tampilan pembayaran (Anggi): daftar rekening transfer milik postingan
-     * dalam bentuk [bank/e-wallet, nomor]. Bila jastiper belum mengisi rekening
-     * transfer, pakai contoh dari desain Figma.
-     *
-     * @return array<int, array{0: string, 1: string}>
-     */
-    public function daftarRekeningTransfer(): array
-    {
-        $rekening = $this->metodePembayaran
-            ->where('jenis', 'transfer')
-            ->map(function ($metode) {
-                // nomor_rekening disimpan sebagai "BANK - nomor".
-                $bagian = array_map('trim', explode(' - ', (string) $metode->nomor_rekening, 2));
-
-                return [$bagian[0], $bagian[1] ?? ''];
-            })
-            ->values()
-            ->all();
-
-        if ($rekening !== []) {
-            return $rekening;
-        }
-
-        return [
-            ['BNI', '5052626888'],
-            ['ShopeePay', '95955585855'],
-            ['Gopay', '0859441252658'],
-        ];
-    }
-
     public function metodePembayaran(): HasMany
     {
         return $this->hasMany(MetodePembayaran::class, 'postingan_jastip_id');

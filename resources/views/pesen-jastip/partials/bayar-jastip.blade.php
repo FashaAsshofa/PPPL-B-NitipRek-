@@ -16,8 +16,12 @@
         if ($adaData) {
             $qris = $daftarMetodePembayaran->firstWhere('jenis', 'qris');
             $gambarQris = $qris ? ($qris->gambar_qris ? asset('storage/'.$qris->gambar_qris) : asset('images/qris.png')) : null;
-            // Revisi tampilan pembayaran (Anggi): daftar rekening tujuan transfer dari model.
-            $rekening = $pesanan->postinganJastip->daftarRekeningTransfer();
+            $rekening = $daftarMetodePembayaran->where('jenis', 'transfer')->map(function ($metode) {
+                // nomor_rekening disimpan sebagai "BANK - nomor".
+                $bagian = array_map('trim', explode(' - ', (string) $metode->nomor_rekening, 2));
+
+                return [$bagian[0], $bagian[1] ?? ''];
+            })->values()->all();
             $total = 'Rp. '.number_format((float) $totalBayar, 0, ',', '.');
         } else {
             $gambarQris = asset('images/qris.png');
