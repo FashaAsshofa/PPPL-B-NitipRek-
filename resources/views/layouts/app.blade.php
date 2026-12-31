@@ -23,6 +23,9 @@
 
         @yield('content')
 
+        {{-- Tambahan UC-10 (Anggi - Melihat Status Pesanan): aktifkan pelacakan GPS di semua halaman jastiper. --}}
+        @include('components.gps-jastiper')
+
         @yield('bottom')
     </div>
 

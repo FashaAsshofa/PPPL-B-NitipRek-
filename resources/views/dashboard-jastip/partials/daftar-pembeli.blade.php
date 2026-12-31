@@ -2,12 +2,7 @@
 @include('components.app-bar', ['title' => 'Dashboard Jastip', 'back' => route('dashboard.jastip')])
 @include('components.pesan')
 
-{{-- Tambahan UC-10 (Anggi - Melihat Status Pesanan): data GPS untuk mengirim posisi jastiper ke POST /pesanan/{id}/lokasi. --}}
-{{-- Revisi UC-10 (Anggi): tombol "Tandai Selesai" manual dihapus; status selesai otomatis dari GPS. --}}
-<main class="flex flex-col gap-[6px] px-4 pb-[70px]"
-    data-gps-token="{{ csrf_token() }}"
-    data-gps-template="{{ url('/pesanan') }}/:id/lokasi"
-    data-gps-pesanan='@json($daftarPembeli->whereIn('status', ['diproses', 'diantar'])->pluck('id')->values())'>
+<main class="flex flex-col gap-[6px] px-4 pb-[70px]">
     @forelse ($daftarPembeli as $pesanan)
         <a href="{{ route('dashboard.alamat', $pesanan->id) }}" class="order-card">
             <div class="order-card__head">

@@ -95,7 +95,6 @@ class AlurJastipWiddaTest extends TestCase
 
         // UC-16
         $this->actingAs($jastiper)->get(route('pembayaran.buka', $pesanan->id))->assertOk()->assertSee('Mie Ayam');
-        // Revisi Anggi: tombol ubah status manual dan banner "Pembayaran terverifikasi." dihapus.
         $this->post(route('pembayaran.verifikasi', $pesanan->pembayaran()->latest('id')->value('id')))
             ->assertOk()->assertViewIs('dashboard-jastip.detail-jastip-pembeli')->assertSee($pembeli->name)
             ->assertSee('Belum')->assertDontSee('Mulai antar')->assertDontSee('Tandai Selesai')
