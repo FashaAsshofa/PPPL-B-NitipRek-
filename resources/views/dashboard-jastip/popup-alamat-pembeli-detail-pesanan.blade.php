@@ -2,14 +2,17 @@
 @extends('layouts.app')
 
 @section('title', 'Detail Pesanan — Alamat Pembeli')
-@section('hide_status_bar', true)
+@section('statis', true)
 
 @push('page-css')
-    @vite(['resources/css/pages/popup.css', 'resources/css/pages/peta.css'])
+    @vite(['resources/css/pages/dashboard.css', 'resources/css/pages/popup.css', 'resources/css/pages/peta.css'])
 @endpush
 
 @section('content')
-    <div class="overlay">
+    {{-- Halaman daftar pembeli tetap tampil di belakang popup. --}}
+    @include('dashboard-jastip.partials.daftar-pembeli')
+
+    <div class="overlay overlay--atas">
         <a href="{{ route('dashboard.pembeli', $pesanan->postingan_jastip_id) }}" class="min-h-6 flex-1" aria-label="Tutup"></a>
         <div class="sheet sheet-detail !px-[21px] !pb-5">
             <h2 class="sheet__title">Detail Pesanan</h2>

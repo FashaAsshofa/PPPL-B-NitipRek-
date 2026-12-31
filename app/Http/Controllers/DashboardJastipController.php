@@ -46,7 +46,12 @@ class DashboardJastipController extends Controller
             ->findOrFail($id);
 
         // 2.1.1.3 Load view pop_up_alamat_pengantaran
+        // Daftar pembeli ikut dikirim agar tetap tampil di belakang popup.
+        $jastip = $pesanan->postinganJastip;
+
         return view('dashboard-jastip.popup-alamat-pembeli-detail-pesanan', [
+            'jastip' => $jastip,
+            'daftarPembeli' => $this->getTerverifikasiByPostingan($jastip->id),
             'pesanan' => $pesanan,
             'alamatPengantaran' => $pesanan->alamatPengantaran,
             'itemPesanan' => $pesanan->itemPesanan,
