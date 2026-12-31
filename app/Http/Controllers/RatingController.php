@@ -54,7 +54,7 @@ class RatingController extends Controller
         );
         // 4.1.1.1.1: Rating tersimpan
 
-        // 4.1.1.1.1.1: Load view progress_jastip (popup ditutup) - Load View diubah menjadi redirect karena hanya menutup popup dan kembali ke halaman tersebut
+        // 4.1.1.1.1.1: Load view progress_jastip (popup ditutup) - Load View di SD diubah menjadi redirect karena hanya menutup popup dan kembali ke halaman tersebut
         return redirect()->route('pesanan.progres', $pesanan->id);
     }
 }

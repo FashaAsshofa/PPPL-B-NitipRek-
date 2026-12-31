@@ -5,6 +5,14 @@ namespace App\Services;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
+/**
+ * Tambahan untuk UC-10 (Anggi - Melihat Status Pesanan): service geocode lokasi jastip.
+ * Dibuat untuk mencari koordinat dari nama_lokasi bebas pada lokasi_postingan_jastip
+ * lewat Nominatim saat jastiper mengirim GPS (pengecekan tahap 2). Hasilnya disimpan
+ * di cache pengantaran:geokode:{md5(nama_lokasi)} agar tidak memanggil layanan berulang;
+ * hasil gagal disimpan sebagai {"ada":false} selama 1 jam.
+ */
+
 /** Mencari koordinat lokasi jastip (nama tempat bebas) lewat Nominatim, hasilnya di-cache. */
 class GeokodeLokasi
 {

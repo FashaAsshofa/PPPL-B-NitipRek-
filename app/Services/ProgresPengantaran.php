@@ -7,6 +7,18 @@ use App\Models\Pesanan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
+
+/**
+ * Tambahan untuk UC-10 (Anggi - Melihat Status Pesanan): service logika progres pengantaran otomatis.
+ * Dibuat agar aturan perubahan status tidak tersebar di controller/view:
+ * - menghitung jarak Haversine GPS jastiper ke alamat tujuan dan lokasi jastip;
+ * - menaikkan status hanya maju: diproses -> diantar -> selesai (batal tidak disentuh);
+ * - menandai tahap 2 "Jastiper berada di lokasi" di cache saat GPS <= radius lokasi jastip;
+ * - mensyaratkan 3 sampel berturut-turut di dalam radius selesai sebelum status selesai;
+ * - membuat notifikasi saat pesanan selesai;
+ * - menyimpan dan membaca posisi terakhir jastiper untuk peta live pembeli.
+ */
+
 /**
  * Memutuskan transisi status pengantaran dari koordinat yang dikirim jastiper.
  * Status hanya maju: diproses -> diantar -> selesai; batal tidak pernah disentuh.

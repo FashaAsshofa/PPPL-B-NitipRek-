@@ -1,5 +1,12 @@
 <?php
-
+/*
+ * Tambahan untuk UC-10 (Anggi - Melihat Status Pesanan): konfigurasi fitur GPS pengantaran otomatis.
+ * Dibuat untuk memusatkan ambang batas yang dipakai ProgresPengantaran dan service
+ * geocode: radius diantar (1000 m), radius selesai (50 m), radius lokasi jastip (150 m),
+ * jumlah sampel selesai (3) dalam jendela 10 detik, batas accuracy GPS (100 m), serta
+ * pengaturan geocode Nominatim (aktif, url, user agent). Semua nilai dapat dioverride
+ * lewat variabel env berawalan GPS_.
+ */
 return [
     // Radius (meter) untuk transisi otomatis berdasarkan jarak Haversine ke titik tujuan.
     'radius_diantar' => (int) env('GPS_RADIUS_DIANTAR', 1000),

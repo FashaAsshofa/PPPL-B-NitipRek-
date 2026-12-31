@@ -1,3 +1,4 @@
+{{-- UC-10 (Anggi - Melihat Status Pesanan): tampilan progres pengantaran dengan tahap dinamis, peta live Leaflet, dan popup penilaian. --}}
 {{-- 2.1.1.1.1.1: Load view progress_jastip --}}
 {{-- 2.1.1.1.1.1.1: Tampilkan progress jastip (driver sampai) --}}
 @extends('layouts.app')
