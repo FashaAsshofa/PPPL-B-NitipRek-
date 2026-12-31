@@ -8,40 +8,7 @@
 @endpush
 
 @section('content')
-    @include('components.app-bar', ['title' => 'Dashboard Jastip', 'back' => route('dashboard.jastip')])
-    @include('components.pesan')
-
-    {{-- Tambahan UC-10 (Anggi - Melihat Status Pesanan): data GPS untuk mengirim posisi jastiper ke POST /pesanan/{id}/lokasi. --}}
-    {{-- Revisi UC-10 (Anggi): tombol "Tandai Selesai" manual dihapus; status selesai otomatis dari GPS. --}}
-    <main class="flex flex-col gap-[6px] px-4 pb-[70px]"
-        data-gps-token="{{ csrf_token() }}"
-        data-gps-template="{{ url('/pesanan') }}/:id/lokasi"
-        data-gps-pesanan='@json($daftarPembeli->whereIn('status', ['diproses', 'diantar'])->pluck('id')->values())'>
-        @forelse ($daftarPembeli as $pesanan)
-            <a href="{{ route('dashboard.alamat', $pesanan->id) }}" class="order-card">
-                <div class="order-card__head">
-                    <h2 class="order-card__name">{{ $pesanan->user->name }}</h2>
-                    <div class="order-card__meta">
-                        <span class="order-card__time">{{ $pesanan->tgl_pesan->locale('id')->diffForHumans() }}</span>
-                        <span class="badge badge-status {{ $pesanan->status === 'selesai' ? 'badge-ok' : 'badge-dark' }}">{{ $pesanan->status === 'selesai' ? 'Selesai' : 'Belum' }}</span>
-                    </div>
-                </div>
-                <div class="order-card__addr">
-                    @include('components.icon', ['name' => 'pin', 'class' => 'size-[17px] text-brand'])
-                    <span>{{ $pesanan->alamatPengantaran->detail_alamat }}</span>
-                </div>
-                <div class="order-card__lines">
-                    @foreach ($pesanan->itemPesanan as $baris)
-                        <div class="order-card__line"><span>{{ $baris->itemJastip->nama_item }}</span><span>{{ $baris->jumlah }}</span><span>@include('components.rupiah', ['nilai' => $baris->subtotal])</span></div>
-                    @endforeach
-                </div>
-                <div class="order-card__total"><span class="rp">Rp</span><span>@include('components.rupiah', ['nilai' => $pesanan->total_bayar])</span></div>
-                <div class="order-card__chevron">@include('components.icon', ['name' => 'chevron-right', 'class' => 'size-[15px]'])</div>
-            </a>
-        @empty
-            <p class="p-4 text-center text-[13px] text-mute">Belum ada pembeli terverifikasi.</p>
-        @endforelse
-    </main>
+    @include('dashboard-jastip.partials.daftar-pembeli')
 @endsection
 
 @section('bottom')

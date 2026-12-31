@@ -18,8 +18,13 @@ class PesananController extends Controller
     // ===== UC-06 (Aiman) =====
     public function show_kustomisasi(int $id): View
     {
+        // Sequence "Memesan Jastip"
+        // 1.1.1 show_kustomisasi(id)
+
+        // 1.1.1.1 Ambil data jastip yang tersedia
         $jastip = PostinganJastip::with('itemJastip')->findOrFail($id);
 
+        // 1.1.1.2 Load view pop_up_kustomisasi
         return view('pesen-jastip.popup-titip-sekarang', [
             'jastip' => $jastip,
             'itemJastipTersedia' => $jastip->itemJastip,
@@ -30,12 +35,16 @@ class PesananController extends Controller
     // ===== UC-06 (Aiman) =====
     public function store_pesanan(Request $request): RedirectResponse
     {
+        // Sequence "Memesan Jastip"
+        // 3.1.1 store_pesanan(request)
+
         // Menu dengan jumlah 0 berarti tidak dipesan.
         $request->merge(['items' => array_values(array_filter(
             (array) $request->input('items', []),
             fn ($item) => (int) ($item['jumlah'] ?? 0) > 0
         ))]);
 
+        // 3.1.1.1 Validasi pesanan
         if (! $this->validasiPesanan($request)) {
             return back()->withInput()->withErrors(['items' => 'Pilih minimal satu menu.']);
         }
@@ -62,6 +71,8 @@ class PesananController extends Controller
         // saat pesanan baru dibuat agar status GPS & peta live berfungsi.
         (new GeokodeAlamat)->isi($alamat);
 
+        // 3.1.1.2 Menyimpan pesanan dan 3.1.1.3 Menyimpan item pesanan
+        // dilakukan dalam satu transaksi (Eloquent di dalam DB::transaction).
         $pesanan = DB::transaction(function () use ($request, $user, $postingan, $alamat) {
             $total = (float) $postingan->biaya_jasa;
             $baris = [];
@@ -81,6 +92,7 @@ class PesananController extends Controller
                 ];
             }
 
+            // 3.1.1.2 Menyimpan pesanan
             $pesanan = $user->pesanan()->create([
                 'postingan_jastip_id' => $postingan->id,
                 'alamat_pengantaran_id' => $alamat->id,
@@ -89,11 +101,14 @@ class PesananController extends Controller
                 'tgl_pesan' => now(),
             ]);
 
+            // 3.1.1.3 Menyimpan item pesanan
             $pesanan->itemPesanan()->createMany($baris);
 
             return $pesanan;
         });
 
+        // 3.1.1.4 Redirect ke route GET /pesanan/{id}/pembayaran
+        // 3.1.1.4.1 Kontrol diteruskan ke use case pembayaran (UC-07)
         return redirect()->route('pembayaran.show', $pesanan->id);
     }
 

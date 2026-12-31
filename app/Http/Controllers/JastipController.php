@@ -30,18 +30,38 @@ class JastipController extends Controller
     // ===== UC-05 (Aiman) =====
     public function index_timeline(): View
     {
-        return $this->index();
+        // Sequence "Melihat Spesifikasi dan Harga Jastip"
+        // 1.1.1 index_timeline()
+        // Alur dan kodenya sama dengan UC-04 (index) milik Fasha; disalin ke sini
+        // supaya UC-05 berdiri sendiri sesuai Sequence Diagram-nya.
+
+        // 1.1.1.1 Ambil data postingan jastip
+        $daftarJastip = PostinganJastip::with(['user.reviewDiterima', 'lokasiPostinganJastip', 'itemJastip'])
+            ->latest()
+            ->get();
+        // 1.1.1.1.1 data postingan jastip ($daftarJastip)
+
+        // 1.1.1.2 Load view halaman_timeline
+        return view('pesen-jastip.timeline', ['daftarJastip' => $daftarJastip]);
+        // 1.1.1.2.1 (tampilan timeline dikembalikan ke Buyer)
     }
 
     // ===== UC-05 (Aiman) =====
     public function show_timeline(int $id): View
     {
-        $jastip = PostinganJastip::with(['user', 'lokasiPostinganJastip', 'itemJastip'])->findOrFail($id);
+        // Sequence "Melihat Spesifikasi dan Harga Jastip"
+        // 2.1.1 show_timeline(id)
 
+        // 2.1.1.1 Request detail jastip
+        $jastip = PostinganJastip::with(['user', 'lokasiPostinganJastip', 'itemJastip'])->findOrFail($id);
+        // 2.1.1.1.1 Detail request jastip ($jastip)
+
+        // 2.1.1.2 Load view halaman_detail_jastip
         return view('pesen-jastip.detail-jastip', [
             'jastip' => $jastip,
             'itemJastipTersedia' => $jastip->itemJastip,
         ]);
+        // 2.1.1.2.1 (tampilan detail dikembalikan ke Buyer)
     }
 
     // ===== UC-09 (Anggi) =====
