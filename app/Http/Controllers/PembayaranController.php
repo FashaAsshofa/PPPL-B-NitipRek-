@@ -19,9 +19,15 @@ class PembayaranController extends Controller
     // ===== UC-07 (Aiman) =====
     public function show_detail_pembayaran(int $id): View
     {
+        // Sequence "Melakukan pembayaran"
+        // 1.1.1 show_detail_pembayaran(id)
+
+        // 1.1.1.1 Ambil metode pembayaran (QRIS/bank/e-wallet) dan pesanan
         // Hanya pesanan milik pembeli yang sedang login.
         $pesanan = Auth::user()->pesanan()->with('postinganJastip.metodePembayaran')->findOrFail($id);
 
+        // 1.1.1.2 Ambil total harga pesanan ($pesanan->total_bayar)
+        // 1.1.1.3 Load view halaman pembayaran
         return view('pesen-jastip.bayar-jastip', [
             'pesanan' => $pesanan,
             'daftarMetodePembayaran' => $pesanan->postinganJastip->metodePembayaran,
@@ -32,14 +38,19 @@ class PembayaranController extends Controller
     // ===== UC-07 (Aiman) =====
     public function show_pilih_foto(int $id): View
     {
+        // Sequence "Melakukan pembayaran"
+        // 2.1.1 show_pilih_foto(id)
         $pesanan = Auth::user()->pesanan()->findOrFail($id);
 
+        // 2.1.1.1 Load view pop_up_pilih_foto_bukti
         return view('pesen-jastip.popup-bukti-pembayaran', ['pesanan' => $pesanan]);
     }
 
     // ===== UC-07 (Aiman) =====
     public function store_pembayaran(Request $request, int $id): RedirectResponse
     {
+        // Sequence "Melakukan pembayaran"
+        // 4.1.1 store_pembayaran(request, id)
         $pesanan = $request->user()->pesanan()->with(['postinganJastip', 'pembayaran'])->findOrFail($id);
 
         // Pesanan yang batal, sudah diproses, atau buktinya masih diperiksa tidak menerima bukti baru.
@@ -49,6 +60,7 @@ class PembayaranController extends Controller
 
         $foto = $request->file('bukti_bayar');
 
+        // 4.1.1.1 Memvalidasi & menyimpan foto bukti
         if (! $this->validasiFoto($foto)) {
             return back()->withErrors(['bukti_bayar' => 'Unggah foto JPG atau PNG, maksimal 2 MB.']);
         }
@@ -60,6 +72,7 @@ class PembayaranController extends Controller
             ? $pesanan->postinganJastip->metodePembayaran()->findOrFail($request->input('metode_pembayaran_id'))
             : $pesanan->postinganJastip->metodePembayaran()->firstOrFail();
 
+        // 4.1.1.2 Menyimpan bukti pembayaran
         Pembayaran::create([
             'pesanan_id' => $pesanan->id,
             'metode_pembayaran_id' => $metodePembayaran->id,
@@ -71,6 +84,7 @@ class PembayaranController extends Controller
 
         session(['pesanan_tunggu' => $pesanan->id]);
 
+        // 4.1.1.3 Load view halaman menunggu konfirmasi jastiper (lewat redirect)
         return redirect()->route('pesen-jastip.tunggu');
     }
 
