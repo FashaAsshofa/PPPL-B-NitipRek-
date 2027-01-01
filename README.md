@@ -1,59 +1,192 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# NitipRek! — Jasa Titip Asrama
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**NitipRek!** adalah aplikasi web **jasa titip (jastip) asrama mahasiswa** berbasis **Laravel 12** dengan tampilan *mobile-first*. Aplikasi ini dibuat untuk menggantikan pengelolaan jastip manual di grup chat dengan satu platform terpusat yang transparan bagi pembeli (*buyer*) sekaligus efisien bagi penjual (*jastiper/seller*).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tim Pengembang (Kelompok 10 — PPPL)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Nama | NRP | Cakupan Use Case |
+| --- | --- | --- |
+| Muhammad Fasha Asshofa | 5026241095 | UC-01 – UC-04 |
+| Aiman Rediansyah Abd. Azis | 5026241068 | UC-05 – UC-08 |
+| Anggraita Prabawati | 5026241103 | UC-09 – UC-12 |
+| Widda Farrah Kayla | 5026241119 | UC-13 – UC-16 |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Fitur Utama & Peta Use Case
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+| Kode | Fitur / Use Case | Peran |
+| --- | --- | --- |
+| **UC-01** | Pendaftaran akun baru | Pembeli, Penjual |
+| **UC-02** | Login ke aplikasi (+ fitur Logout dengan konfirmasi) | Pembeli, Penjual |
+| **UC-03** | Edit informasi akun, popup ubah password, & hapus akun | Pembeli, Penjual |
+| **UC-04** | Melihat timeline daftar jastip, pencarian, filter kategori/status & urutan | Pembeli |
+| **UC-05** | Melihat detail spesifikasi menu, ongkir, lokasi, dan harga jastip | Pembeli |
+| **UC-06** | Kustomisasi dan pemesanan jastip (item, jumlah, catatan) | Pembeli |
+| **UC-07** | Pembayaran (transfer/QRIS) dan unggah bukti pembayaran | Pembeli |
+| **UC-08** | Melihat daftar pembeli terverifikasi dan detail alamat pengantaran | Penjual |
+| **UC-09** | Mengakses Dashboard Jastip dengan filter status (*tersedia*, *proses*, *selesai*, *gagal*) | Penjual |
+| **UC-10** | Melihat progres pesanan (*real-time* GPS + peta live Leaflet), batal pesanan, & beri rating jastiper | Pembeli |
+| **UC-11** | Melihat daftar calon pembeli (menunggu verifikasi pembayaran) | Penjual |
+| **UC-12** | Melihat detail postingan jastip milik sendiri | Penjual |
+| **UC-13** | Melihat riwayat pesanan dengan filter tab status | Pembeli |
+| **UC-14** | Mengelola Template Jastip (buat, lihat detail, edit, hapus) | Penjual |
+| **UC-15** | Membuat postingan jastip baru (dengan/tanpa template) beserta metode pembayaran (QRIS/transfer) & tutup jastip | Penjual |
+| **UC-16** | Memeriksa bukti pembayaran, menghubungi pembeli, dan memverifikasi pembayaran (dengan notifikasi otomatis) | Penjual |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Fitur Tambahan
+- **Pelacakan Pengantaran Otomatis Berbasis GPS:** status pengantaran bergerak otomatis (`diproses` → `diantar` → `selesai`) berdasarkan jarak Haversine + *debounce* serta deteksi lokasi jastip, lengkap dengan **peta live Leaflet** di halaman progres pembeli.
+- **Sinkronisasi Otomatis (`/sinkron`):** halaman yang terbuka memuat ulang data secara otomatis ketika ada pembaruan status atau lokasi.
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Tech Stack
 
-### Premium Partners
+- **Backend:** PHP `^8.2`, Laravel `^12.0`, Eloquent ORM
+- **Frontend:** Blade Templates, Tailwind CSS `^4.3`, Vite `^7.0`, Axios, Leaflet `^1.9.4`
+- **Database:** MySQL (lokal) / SQLite (pengujian)
+- **Testing:** PHPUnit `^11.5`
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+---
 
-## Contributing
+## Struktur Proyek
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```text
+app/
+├── Http/Controllers/     # Auth, Profile, Jastip, Pesanan, Pembayaran,
+│                         # DashboardJastip, TemplateJastip, Rating, LokasiPengantaran
+├── Models/               # 14 model Eloquent (User, PostinganJastip, Pesanan, Pembayaran,
+│                         # TemplateJastip, ReviewJastiper, Notifikasi, AlamatPengantaran, dll.)
+└── Services/             # ProgresPengantaran, GeokodeAlamat, GeokodeLokasi
+config/
+└── pengantaran.php       # Pengaturan radius GPS, debounce, akurasi, dan geocoding Nominatim
+database/
+├── migrations/           # Skema tabel lengkap + normalisasi item/lokasi + koordinat alamat
+└── seeders/              # NitipRekSeeder (data dummy akun, template, jastip, pesanan, review)
+resources/
+├── css/                  # app.css (global) & pages/*.css (otomatis ter-build oleh Vite)
+├── js/                   # app.js (sinkronisasi, Leaflet map, pelacakan GPS)
+└── views/                # Layout mobile 360px, komponen, akun, pesen-jastip, tambah-jastip,
+                          # dashboard-jastip, pesanan, chat
+routes/
+├── web.php               # Entry route + /sinkron
+├── uc-fasha.php          # Route UC-01 – UC-04, logout, hapus akun
+├── uc-aiman.php          # Route UC-05 – UC-08
+├── uc-anggi.php          # Route UC-09 – UC-12 + endpoint lokasi GPS & batal pesanan
+├── uc-widda.php          # Route UC-13 – UC-16
+└── nitiprek-ui.php       # Route pratinjau/screen UI tambahan
+tests/Feature/            # AkunDanTimelineTest, AlurPesananTest, AlurJastipWiddaTest, PengantaranGpsTest
+```
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Prasyarat
 
-## Security Vulnerabilities
+- PHP `>= 8.2` (disarankan ekstensi `pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`, dan `gd` untuk test upload gambar)
+- Composer
+- Node.js & npm
+- MySQL / MariaDB (atau SQLite)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## Cara Menjalankan Secara Lokal
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+1. **Clone repository dan masuk ke folder proyek**
+   ```bash
+   git clone <url-repository>
+   cd NitipRek-baru
+   ```
+
+2. **Install dependency PHP dan Node.js**
+   ```bash
+   composer install
+   npm install
+   ```
+
+3. **Siapkan file environment (`.env`)**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Sesuaikan konfigurasi database di `.env` (contoh untuk MySQL):
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=nitiprek_db
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+4. **Jalankan migrasi, seeder, dan symbolic link storage**
+   ```bash
+   php artisan migrate
+   php artisan db:seed
+   php artisan storage:link
+   ```
+   > **Catatan foto tempat:** file gambar di `storage/app/public/` tidak ikut ter-commit ke Git. Jika ingin menampilkan foto tempat pada data dummy seeder, salin gambar ke `storage/app/public/jastip/` (`kantin-pusat.png`, `minimarket-malam.png`, `kafe-kopi-roti.png`, `tempat-fotokopi.png`).
+
+5. **Build aset frontend dan jalankan server**
+   ```bash
+   npm run build
+   php artisan serve
+   ```
+   Atau jalankan semua proses pengembangan sekaligus (*server, queue, logs, vite*):
+   ```bash
+   composer run dev
+   ```
+
+Aplikasi dapat diakses di `http://127.0.0.1:8000` (atau `http://localhost:8000`).
+
+---
+
+## Akun Dummy (Seeder)
+
+Semua akun dari `NitipRekSeeder` menggunakan password yang sama: **`password`**
+
+| Username | Nama | Email | Peran Utama di Data Dummy |
+| --- | --- | --- | --- |
+| `rina` | Rina Maharani | `rina@nitiprek.test` | Jastiper (punya postingan & template) |
+| `dimas` | Dimas Prasetyo | `dimas@nitiprek.test` | Jastiper (punya postingan & template) |
+| `salsa` | Salsa Nabila | `salsa@nitiprek.test` | Jastiper |
+| `budi` | Budi Santoso | `budi@nitiprek.test` | Pembeli |
+| `citra` | Citra Lestari | `citra@nitiprek.test` | Pembeli |
+| `eko` | Eko Wijaya | `eko@nitiprek.test` | Pembeli |
+
+---
+
+## Konfigurasi Pengantaran GPS (Opsional)
+
+Parameter pelacakan GPS dapat disesuaikan melalui `.env` (nilai default ada di `config/pengantaran.php`):
+
+```env
+GPS_RADIUS_DIANTAR=1000
+GPS_RADIUS_SELESAI=50
+GPS_RADIUS_LOKASI=150
+GPS_SAMPLE_SELESAI=3
+GPS_JENDELA_SELESAI_DETIK=10
+GPS_ACCURACY_MAKS=100
+GPS_GEOKODE_AKTIF=true
+```
+
+---
+
+## Pengujian
+
+Jalankan seluruh *automated test* dengan:
+
+```bash
+php artisan test
+```
+
+Atau per suite fitur:
+```bash
+php artisan test tests/Feature/AkunDanTimelineTest.php
+php artisan test tests/Feature/AlurPesananTest.php
+php artisan test tests/Feature/AlurJastipWiddaTest.php
+php artisan test tests/Feature/PengantaranGpsTest.php
+```
+
+> Pastikan ekstensi PHP `gd` aktif di `php.ini` agar pengujian upload gambar palsu (`UploadedFile::fake()->image()`) pada `AlurPesananTest` dapat berjalan.
