@@ -17,24 +17,22 @@
 
 ## Fitur Utama & Peta Use Case
 
-| Kode | Fitur / Use Case | Peran |
-| --- | --- | --- |
-| **UC-01** | Pendaftaran akun baru | Pembeli, Penjual |
-| **UC-02** | Login ke aplikasi (+ fitur Logout dengan konfirmasi) | Pembeli, Penjual |
-| **UC-03** | Edit informasi akun, popup ubah password, & hapus akun | Pembeli, Penjual |
-| **UC-04** | Melihat timeline daftar jastip, pencarian, filter kategori/status & urutan | Pembeli |
-| **UC-05** | Melihat detail spesifikasi menu, ongkir, lokasi, dan harga jastip | Pembeli |
-| **UC-06** | Kustomisasi dan pemesanan jastip (item, jumlah, catatan) | Pembeli |
-| **UC-07** | Pembayaran (transfer/QRIS) dan unggah bukti pembayaran | Pembeli |
-| **UC-08** | Melihat daftar pembeli terverifikasi dan detail alamat pengantaran | Penjual |
-| **UC-09** | Mengakses Dashboard Jastip dengan filter status (*tersedia*, *proses*, *selesai*, *gagal*) | Penjual |
-| **UC-10** | Melihat progres pesanan (*real-time* GPS + peta live Leaflet), batal pesanan, & beri rating jastiper | Pembeli |
-| **UC-11** | Melihat daftar calon pembeli (menunggu verifikasi pembayaran) | Penjual |
-| **UC-12** | Melihat detail postingan jastip milik sendiri | Penjual |
-| **UC-13** | Melihat riwayat pesanan dengan filter tab status | Pembeli |
-| **UC-14** | Mengelola Template Jastip (buat, lihat detail, edit, hapus) | Penjual |
-| **UC-15** | Membuat postingan jastip baru (dengan/tanpa template) beserta metode pembayaran (QRIS/transfer) & tutup jastip | Penjual |
-| **UC-16** | Memeriksa bukti pembayaran, menghubungi pembeli, dan memverifikasi pembayaran (dengan notifikasi otomatis) | Penjual |
+| **UC-01** | Melakukan pendaftaran akun | Pembeli, Penjual |
+| **UC-02** | Melakukan log in | Pembeli, Penjual |
+| **UC-03** | Mengedit info akun | Pembeli, Penjual |
+| **UC-04** | Melihat timeline daftar jastip | Pembeli |
+| **UC-05** | Melihat spesifikasi menu dan harga jastip | Pembeli |
+| **UC-06** | Memesan jastip | Pembeli |
+| **UC-07** | Melakukan Pembayaran | Pembeli |
+| **UC-08** | Melihat list pembeli dan alamat pengantaran | Penjual |
+| **UC-09** | Mengakses dashboard penjualan | Penjual |
+| **UC-10** | Melihat status pesanan | Pembeli |
+| **UC-11** | Melihat list jastip milik sendiri | Penjual |
+| **UC-12** | Melihat detail jastip milik sendiri | Penjual |
+| **UC-13** | Melihat riwayat pesanan | Pembeli |
+| **UC-14** | Menambahkan Template Jastip | Penjual |
+| **UC-15** | Membuat Postingan Jastip dan Pembayaran | Penjual |
+| **UC-16** | Memverifikasi pembayaran| Penjual |
 
 ### Fitur Tambahan
 - **Pelacakan Pengantaran Otomatis Berbasis GPS:** status pengantaran bergerak otomatis (`diproses` → `diantar` → `selesai`) berdasarkan jarak Haversine + *debounce* serta deteksi lokasi jastip, lengkap dengan **peta live Leaflet** di halaman progres pembeli.
