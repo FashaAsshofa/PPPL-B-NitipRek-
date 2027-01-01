@@ -17,39 +17,65 @@ class TemplateJastipController extends Controller
     // ===== UC-14 (Widda) =====
     public function index(): View
     {
-        $list_template = TemplateJastip::getBySeller(Auth::id());
+        // Sequence "Menambahkan Template Jastip" (UC-14)
+        // 1 Klik Template jastip, 1.1 Buka halaman template jastip
+        // 1.1.1 index()
 
+        // 1.1.1.1 getBySeller(id_akun)
+        $list_template = TemplateJastip::getBySeller(Auth::id());
+        // 1.1.1.1.1 list_template
+
+        // 1.1.1.2 load view halaman_template_jastip(list_template)
         return view('dashboard-jastip.template-setting', ['list_template' => $list_template]);
+        // 1.1.1.2.1 tampilkan daftar template
     }
 
     // ===== UC-14 (Widda) =====
     public function create(): View
     {
+        // 2 Klik Tambah Template Jastip, 2.1 Buka form template jastip
+        // 2.1.1 create()
+
+        // 2.1.1.1 load view form_template_jastip
         return view('dashboard-jastip.template-setting-tambah', ['template' => null]);
+        // 2.1.1.1.1 tampilkan form template
     }
 
     // ===== UC-14 (Widda) =====
     public function store(Request $request): View
     {
+        // 3 Isi form, klik Tambah Template Jastip, 3.1 Panggil method simpan template
+        // 3.1.1 store(data_template, menu[])
+
         // Muat ulang halaman hasil simpan mengirim ulang form yang sama: jangan simpan dua kali.
         $token = $request->input('form_token');
         if ($token && session()->has("template_token.$token")) {
             return $this->index();
         }
 
+        // 3.1.1.1 validasiTemplate(data_template, menu[])
         $validator = $this->validasiTemplate($request);
 
+        // alt [data tidak valid]
         if ($validator->fails()) {
             session()->now('_old_input', $request->except(['_token', 'foto']));
 
+            // 3.1.1.2 load view form_template_jastip (pesan kesalahan)
             return $this->create()->withErrors($validator);
+            // 3.1.1.2.1 tampilkan pesan kesalahan
         }
 
+        // alt [data valid]
         [$data_template, $menu] = $this->pisahkanData($request, $validator->validated());
 
         DB::transaction(function () use ($data_template, $menu) {
+            // 3.1.1.3 create(id_akun, data_template)
             $id_template = TemplateJastip::create(Auth::id(), $data_template);
+            // 3.1.1.3.1 id_template
+
+            // 3.1.1.4 createMany(id_template, menu[])
             ItemTemplateJastip::createMany($id_template, $menu);
+            // 3.1.1.4.1 sukses
         });
 
         if ($token) {
@@ -57,6 +83,7 @@ class TemplateJastipController extends Controller
         }
         session()->now('status', 'Template tersimpan.');
 
+        // 3.1.1.5 index() -> getBySeller -> load view halaman_template_jastip (3.1.1.5.1 s.d. 3.1.1.5.2.1)
         return $this->index();
     }
 

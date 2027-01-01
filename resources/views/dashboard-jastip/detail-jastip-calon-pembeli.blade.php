@@ -17,6 +17,7 @@
             <div class="buyer-row">
                 <span class="buyer-row__name">{{ $pesanan->user->name }}</span>
                 <div class="buyer-row__actions">
+                    {{-- UC-16: 2 Klik Verifikasi (tab Calon Pembeli), 2.1 Panggil method verifikasi(id_pembayaran) --}}
                     @if ($pesanan->pembayaran->contains('status_verifikasi', 'menunggu'))
                         <a href="{{ route('pembayaran.buka', $pesanan->id) }}" class="btn btn-outline">Bukti Pembayaran</a>
                         <form method="post" action="{{ route('pembayaran.verifikasi', $pesanan->pembayaran->sortByDesc('id')->first()->id) }}">
