@@ -11,6 +11,8 @@
     <div class="post-head">
         @if ($preview ?? true)
             <img src="{{ asset('images/'.($avatar ?? 'avatar-budi.png')) }}" alt="" class="avatar">
+        @elseif (! empty($avatarUrl))
+            <img src="{{ $avatarUrl }}" alt="{{ $name ?? '' }}" class="avatar">
         @else
             @include('components.icon', ['name' => 'user', 'class' => 'size-7'])
         @endif

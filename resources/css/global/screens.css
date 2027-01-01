@@ -1,5 +1,10 @@
 .nr-auth {background:white;min-height:100dvh;padding:94px 16px 40px}
 .nr-auth .brand {width:260px;margin:0 auto 50px}
+.nr-auth .nr-field {margin-bottom:16px}
+.nr-auth .nr-field:last-of-type {margin-bottom:0}
+.nr-auth .nr-field label {margin:0 0 8px}
+.nr-auth .nr-field p {text-align:left;margin:6px 0 0;font-size:12px}
+.nr-auth form > button.btn {margin-top:22px}
 .nr-auth label,.nr-account label {display:block;font-weight:700;margin:14px 0 8px}
 .nr-auth input,.nr-account input {width:100%;padding:10px 12px;border-radius:14px;border:1px solid #eee;background:white;font-size:14px}
 .nr-auth p {text-align:center;margin:16px 0;font-size:14px}
@@ -7,6 +12,8 @@
 .social img {width:20px}.nr-accent {color:#ff7035}
 .nr-hero {background:#ff7035;color:white;border-radius:0 0 32px 32px;text-align:center}
 .nr-hero h1 {font-size:28px;font-weight:700;padding:20px 0 31px}
+.nr-hero .nr-rating-pill {display:inline-flex;align-items:center;justify-content:center;gap:5px;width:fit-content;margin-top:8px;padding:5px 12px;border-radius:9999px;background:#fff;color:#111;font-size:15px;font-weight:700;line-height:1}
+.nr-hero .nr-rating-pill span {color:#111}
 .nr-panel {background:white;border-radius:14px;padding:14px;margin:9px 16px}
 .nr-tabs {display:flex;gap:4px;margin:10px 14px;background:white;padding:11px;border-radius:36px}
 .nr-tabs a {flex:1;text-align:center;padding:5px 0;border:1px solid #ff7035;border-radius:20px;font-size:10px;color:#ff7035}
@@ -24,4 +31,8 @@
 
 .nr-sheet {margin:auto auto 0;width:min(360px,100%);max-width:100%;border:0;border-radius:24px 24px 0 0;padding:20px}
 .nr-sheet::backdrop {background:#0008}
+.nr-filter-pill span {display:inline-flex;align-items:center;height:28px;padding:0 12px;border:1.5px solid #ff6e37;border-radius:9999px;font-size:11px;font-weight:600;color:#274b6b;background:#fff;cursor:pointer}
+.nr-filter-pill input:checked + span {background:#ff6e37;color:#fff}
+.nr-confirm {margin:auto;width:min(320px,calc(100% - 32px));border:0;border-radius:20px;padding:20px;background:#fff;text-align:center;box-shadow:0 20px 45px rgba(0,0,0,0.2)}
+.nr-confirm::backdrop {background:#0008}
 .nr-pick {display:block;border:1.5px solid #ececec;border-radius:16px;padding:12px;margin-bottom:11px;font-weight:600;font-size:15px}

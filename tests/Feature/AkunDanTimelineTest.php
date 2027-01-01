@@ -110,4 +110,93 @@ class AkunDanTimelineTest extends TestCase
             ->assertSee(route('jastip.show', $jastip->id))
             ->assertDontSee('Ayam Bakar Bu Karti');
     }
+
+    public function test_pencarian_dan_filter_timeline_bekerja(): void
+    {
+        $user = User::factory()->create(['username' => 'rani']);
+        $buka = $user->postinganJastip()->create([
+            'judul' => 'Jastip Kopi Susu',
+            'deskripsi' => 'Kopi segar.',
+            'deadline' => now()->addHours(3),
+            'status_jastip' => 'buka',
+            'tag' => 'minuman',
+        ]);
+        $tutup = $user->postinganJastip()->create([
+            'judul' => 'Jastip Nasi Padang',
+            'deskripsi' => 'Sudah habis.',
+            'deadline' => now()->subDay(),
+            'status_jastip' => 'tutup',
+            'tag' => 'makanan',
+        ]);
+
+        $this->actingAs($user)->get(route('timeline.index', ['q' => 'Kopi']))
+            ->assertOk()
+            ->assertSee($buka->judul)
+            ->assertDontSee($tutup->judul);
+
+        $this->get(route('timeline.index', ['tag' => 'makanan']))
+            ->assertOk()
+            ->assertSee($tutup->judul)
+            ->assertDontSee($buka->judul);
+
+        $this->get(route('timeline.index', ['status' => 'buka']))
+            ->assertOk()
+            ->assertSee($buka->judul)
+            ->assertDontSee($tutup->judul);
+
+        $this->get(route('timeline.index', ['status' => 'tutup']))
+            ->assertOk()
+            ->assertSee($tutup->judul)
+            ->assertDontSee($buka->judul);
+    }
+
+    public function test_logout_mengakhiri_sesi_dan_kembali_ke_halaman_daftar(): void
+    {
+        $user = User::factory()->create(['username' => 'rani']);
+
+        $this->actingAs($user)->post(route('logout'))
+            ->assertRedirectToRoute('register');
+
+        $this->assertGuest();
+    }
+
+    public function test_hapus_akun_menghapus_user_dan_kembali_ke_halaman_daftar(): void
+    {
+        $user = User::factory()->create(['username' => 'rani']);
+        $alamat = $user->alamatPengantaran()->create([
+            'label' => 'Asrama',
+            'penerima' => 'Rani',
+            'detail_alamat' => 'Blok A',
+        ]);
+        $jastip = $user->postinganJastip()->create([
+            'judul' => 'Jastip Test',
+            'deskripsi' => 'Desc',
+            'deadline' => now()->addDay(),
+            'status_jastip' => 'buka',
+        ]);
+        $metode = $jastip->metodePembayaran()->create([
+            'nama_penerima' => 'Rani',
+            'jenis' => 'transfer',
+            'nomor_rekening' => '123',
+        ]);
+        $pesanan = $user->pesanan()->create([
+            'postingan_jastip_id' => $jastip->id,
+            'alamat_pengantaran_id' => $alamat->id,
+            'status' => 'menunggu',
+            'total_bayar' => 10000,
+            'tgl_pesan' => now(),
+        ]);
+        $pesanan->pembayaran()->create([
+            'metode_pembayaran_id' => $metode->id,
+            'nominal' => 10000,
+            'status_verifikasi' => 'menunggu',
+            'tgl_bayar' => now(),
+        ]);
+
+        $this->actingAs($user)->delete(route('profil.destroy'))
+            ->assertRedirectToRoute('register');
+
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
+    }
 }

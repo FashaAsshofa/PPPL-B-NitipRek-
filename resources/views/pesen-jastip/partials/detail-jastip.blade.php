@@ -21,6 +21,7 @@
                 ? [$jastip->deadline->locale('id')->diffForHumans(null, \Carbon\CarbonInterface::DIFF_ABSOLUTE).' lagi', 'ok']
                 : ['Ditutup', 'danger'];
             $foto = $jastip->foto ? asset('storage/'.$jastip->foto) : null;
+            $avatarUrl = $jastip->user->avatarUrl() ?? asset('images/avatar-budi.png');
         } else {
             $menu = [
                 ['Nasi Goreng Spesial', 'Rp. 15.000'],
@@ -38,12 +39,13 @@
             $masihBuka = true;
             $badge = ['6 jam lagi', 'ok'];
             $foto = asset('images/ayam-bakar.png');
+            $avatarUrl = asset('images/avatar-budi.png');
         }
     @endphp
 
     <main class="post-card detail-jastip">
         <div class="post-head">
-            <img src="{{ asset('images/avatar-budi.png') }}" alt="" class="avatar">
+            <img src="{{ $avatarUrl }}" alt="{{ $nama }}" class="avatar">
             <span class="post-head__name">{{ $nama }}</span>
             <span class="post-head__rate">
                 @include('components.icon', ['name' => 'star', 'class' => 'size-[14px] text-brand']){{ $rating ? number_format((float) $rating, 1, ',', '.') : '-' }}

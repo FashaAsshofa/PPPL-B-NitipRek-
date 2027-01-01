@@ -17,7 +17,9 @@ Route::middleware('guest')->group(function () {
 
 // Perlu login (UC-03 dan UC-04)
 Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfileController::class, 'update'])->name('profil.update');
+    Route::delete('/profil', [ProfileController::class, 'destroy'])->name('profil.destroy');
     Route::get('/timeline', [JastipController::class, 'index'])->name('timeline.index');
 });
