@@ -17,6 +17,7 @@
 
 ## Fitur Utama & Peta Use Case
 
+| Nama | NRP | Cakupan Use Case |
 | **UC-01** | Melakukan pendaftaran akun | Pembeli, Penjual |
 | **UC-02** | Melakukan log in | Pembeli, Penjual |
 | **UC-03** | Mengedit info akun | Pembeli, Penjual |
