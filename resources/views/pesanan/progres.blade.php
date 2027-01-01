@@ -60,24 +60,23 @@
 <p class="text-right font-bold text-xl">@include('components.rupiah', ['nilai' => $total])</p>
 
 @if ($status === 'selesai')
-    @if ($pesanan->reviewJastiper)
-        <p class="nr-action">Penilaianmu: {{ str_repeat('★', $pesanan->reviewJastiper->rating) }}</p>
-    @else
+    @unless ($pesanan->reviewJastiper)
         {{-- 3: Klik tombol "Beri Penilaian" --}}
         <button class="nr-action" onclick="document.querySelector('#rating').showModal()">Beri Penilaian</button>
         {{-- 3.1.1.1: Load view popup_rating_jastip --}}
         {{-- 3.1.1.1.1: tampilkan popup rating --}}
         <dialog id="rating">
         {{-- 4.1: Panggil Method Simpan Rating ke Server --}}
-        <form method="post" action="{{ route('rating.store', $pesanan->id) }}" class="nr-rating">@csrf<b>Beri Penilaian</b>
-        <div class="flex justify-center my-2">
+        <form method="post" action="{{ route('rating.store', $pesanan->id) }}" class="nr-rating">@csrf
+        <b class="nr-rating__title">Beri Penilaian</b>
+        <div class="nr-rating__stars">
         {{-- 4: Pilih rating (bintang) --}}
         @foreach (range(1, 5) as $star)<label>
         <input class="sr-only" type="radio" name="rating" value="{{ $star }}" aria-label="{{ $star }} bintang" required><span>☆</span></label>
         @endforeach
         </div>
-        <button class="btn btn-primary">Nilai</button></form></dialog>
-    @endif
+        <button class="btn btn-primary nr-rating__submit">Nilai</button></form></dialog>
+    @endunless
 @elseif (isset($pesanan) && $status !== 'batal')
     <a class="nr-action" href="{{ url('/ui/chat/percakapan') }}">Hubungi Jastiper</a>
     @if ($status === 'menunggu')

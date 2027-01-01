@@ -15,9 +15,14 @@
 .nr-price {background:#f3f3f3;border-radius:12px;padding:11px;margin:7px 0;font-size:12px;font-weight:700}
 .nr-orders {padding-bottom:68px}.nr-orders h2,.nr-account h1 {font-size:24px;font-weight:700}
 .nr-account {padding:8px 16px}.nr-account input {border:0}.nr-action {display:block;text-align:center;width:100%;padding:10px;background:#f3f3f3;border-radius:12px;margin-top:7px;font-weight:600;font-size:13px}
-.nr-panel dialog {margin:auto auto 0;width:min(360px,100%);border:0;border-radius:15px 15px 0 0;padding:16px}
+.nr-panel dialog {margin:auto auto 0;width:min(360px,100%);border:0;border-radius:24px 24px 0 0;padding:18px 16px 16px;background:#fff}
 .nr-panel dialog::backdrop {background:#0005}
-.nr-rating label {cursor:pointer;color:#ff7035;font-size:28px}.nr-rating input {accent-color:#ff7035}
+.nr-rating__title {display:block;margin-bottom:12px;font-size:18px;line-height:24px;font-weight:700;color:#333}
+.nr-rating__stars {display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;padding:10px 8px;border:1px solid #ececec;border-radius:14px;background:#fff}
+.nr-rating label {cursor:pointer;color:#ff7035;font-size:36px;line-height:1}
+.nr-rating label span {display:block;line-height:1}
+.nr-rating input {accent-color:#ff7035}
+.nr-rating__submit {height:52px;border-radius:16px;font-size:18px;font-weight:700}
 .nr-sticky {margin:auto 16px 16px}
 
 .nr-hero .status-bar {color:white}

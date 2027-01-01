@@ -14,9 +14,6 @@
     <main class="summary-card">
         <h2 class="summary-card__title">{{ $jastip->judul }}</h2>
         <p class="summary-card__desc">{{ $jastip->deskripsi }}</p>
-        @if ($jastip->foto)
-            <img src="{{ asset('storage/'.$jastip->foto) }}" alt="{{ $jastip->judul }}" class="summary-card__photo">
-        @endif
         @include('components.ringkasan', [
             'menu' => $daftarItem,
             'ongkir' => $jastip->biaya_jasa,
