@@ -26,6 +26,7 @@
 
             <div class="sheet-actions !mt-[10px]">
                 <a href="{{ route('pembayaran.hubungi', $pesanan->user_id) }}" class="btn btn-outline">Hubungi Pembeli</a>
+                {{-- UC-16: 3 Klik Verifikasi (pop-up), 3.1 Panggil method verifikasi(id_pembayaran) --}}
                 @if ($pesanan->status === 'menunggu' && $data_bukti_pembayaran?->status_verifikasi === 'menunggu')
                     <form method="post" action="{{ route('pembayaran.verifikasi', $data_bukti_pembayaran->id) }}">
                         @csrf

@@ -168,23 +168,36 @@ class PesananController extends Controller
     // ===== UC-13 (Widda) =====
     public function index(): View
     {
-        $list_pesanan = Pesanan::getByPembeli(Auth::id());
+        // Sequence "Melihat riwayat pesanan" (UC-13)
+        // 1.1.1 index()
 
-        // 1: Buka halaman riwayat_pesanan
+        // 1.1.1.1 getByPembeli(id_akun)
+        $list_pesanan = Pesanan::getByPembeli(Auth::id());
+        // 1.1.1.1.1 list_pesanan
+
+        // 1.1.1.2 load view halaman_pesanan(list_pesanan)
         return view('pesanan.riwayat', ['list_pesanan' => $list_pesanan]);
+        // 1.1.1.2.1 tampilkan daftar pesanan
     }
 
     // ===== UC-13 (Widda) =====
     public function filterStatus(string $status): View
     {
+        // Sequence "Melihat riwayat pesanan" (UC-13)
+        // 2 Pilih tab Belum / Dalam proses / Selesai / Batal, 2.1 Panggil method filter pesanan per status
+        // 2.1.1 filterStatus(status)
+
         // Tab di UI: belum, proses, selesai, batal. Nilai di database: menunggu, diproses, diantar, selesai, batal.
         // Tambahan UC-10 (Anggi): status diantar ikut masuk tab proses.
         $statusDatabase = ['belum' => 'menunggu', 'proses' => ['diproses', 'diantar']][$status] ?? $status;
 
+        // 2.1.1.1 getByPembeliStatus(id_akun, status)
         $list_pesanan = Pesanan::getByPembeliStatus(Auth::id(), $statusDatabase);
+        // 2.1.1.1.1 list_pesanan
 
-        // 1: Buka halaman riwayat_pesanan
+        // 2.1.1.2 load view halaman_pesanan(list_pesanan)
         return view('pesanan.riwayat', ['list_pesanan' => $list_pesanan, 'status' => $status]);
+        // 2.1.1.2.1 tampilkan pesanan sesuai tab
     }
 
     // ===== UC-10: tombol "Cancel Pembelian" =====
