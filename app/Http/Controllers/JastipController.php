@@ -18,13 +18,51 @@ use Illuminate\View\View;
 class JastipController extends Controller
 {
     // ===== UC-04 (Fasha) =====
-    public function index(): View
+    public function index(Request $request): View
     {
-        $daftarJastip = PostinganJastip::with(['user.reviewDiterima', 'lokasiPostinganJastip', 'itemJastip'])
-            ->latest()
-            ->get();
+        $cari = trim((string) $request->query('q', ''));
+        $tag = strtolower(trim((string) $request->query('tag', '')));
+        $status = (string) $request->query('status', '');
+        $urut = (string) $request->query('urut', 'terbaru');
 
-        return view('pesen-jastip.timeline', ['daftarJastip' => $daftarJastip]);
+        $query = PostinganJastip::with(['user.reviewDiterima', 'lokasiPostinganJastip', 'itemJastip']);
+
+        if ($cari !== '') {
+            $pola = '%'.$cari.'%';
+            $query->where(function ($q) use ($pola) {
+                $q->where('judul', 'like', $pola)
+                    ->orWhere('deskripsi', 'like', $pola)
+                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', $pola)->orWhere('username', 'like', $pola))
+                    ->orWhereHas('lokasiPostinganJastip', fn ($l) => $l->where('nama_lokasi', 'like', $pola))
+                    ->orWhereHas('itemJastip', fn ($i) => $i->where('nama_item', 'like', $pola));
+            });
+        }
+
+        if ($tag !== '') {
+            $query->whereRaw('LOWER(tag) = ?', [$tag]);
+        }
+
+        if ($status === 'buka') {
+            $query->where('status_jastip', 'buka')->where('deadline', '>', now());
+        } elseif ($status === 'tutup') {
+            $query->where(fn ($q) => $q->where('status_jastip', '!=', 'buka')->orWhere('deadline', '<=', now()));
+        }
+
+        match ($urut) {
+            'deadline' => $query->orderByRaw("CASE WHEN status_jastip = 'buka' AND deadline > ? THEN 0 ELSE 1 END", [now()])->orderBy('deadline'),
+            'ongkir' => $query->orderBy('biaya_jasa'),
+            default => $query->latest(),
+        };
+
+        $daftarJastip = $query->get();
+
+        return view('pesen-jastip.timeline', [
+            'daftarJastip' => $daftarJastip,
+            'cari' => $cari,
+            'tag' => $tag,
+            'status' => $status,
+            'urut' => $urut,
+        ]);
     }
 
     // ===== UC-05 (Aiman) =====

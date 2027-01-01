@@ -26,6 +26,7 @@
                 @include('components.post-card', [
                     'preview' => false,
                     'name' => $jastip->user->name,
+                    'avatarUrl' => $jastip->user->avatarUrl(),
                     'rating' => $jastip->user->reviewDiterima->avg('rating'),
                     'photoUrl' => $jastip->foto ? asset('storage/'.$jastip->foto) : null,
                     'title' => $jastip->judul,
@@ -38,7 +39,12 @@
                     'href' => route('jastip.show', $jastip->id),
                 ])
             @empty
-                <p class="p-4 text-center">Belum ada postingan jastip.</p>
+                <div class="p-6 text-center text-sm text-mute">
+                    <p>{{ ($cari ?? '') !== '' || ($tag ?? '') !== '' || ($status ?? '') !== '' ? 'Tidak ada jastip yang cocok.' : 'Belum ada postingan jastip.' }}</p>
+                    @if (($cari ?? '') !== '' || ($tag ?? '') !== '' || ($status ?? '') !== '')
+                        <a href="{{ route('timeline.index') }}" class="mt-2 inline-block font-semibold text-brand">Reset filter</a>
+                    @endif
+                </div>
             @endforelse
     </main>
 

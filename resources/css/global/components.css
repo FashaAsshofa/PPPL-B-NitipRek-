@@ -100,7 +100,7 @@
     .order-total__rp { @apply rounded-[4px] bg-brand px-[5px] py-[2px] text-[7px] font-semibold leading-none text-white; }
 
     /* ---------- Avatar ---------- */
-    .avatar { @apply size-8 shrink-0 rounded-full object-cover; }
+    .avatar { @apply size-8 shrink-0 rounded-full object-cover object-top; }
 }
 
 @layer components {
@@ -113,7 +113,8 @@
     .home-search { @apply ml-auto flex h-[44px] w-[178px] items-center justify-between rounded-full bg-white pr-4 pl-4 text-[13px] font-light text-placeholder; }
     .home-search svg { @apply text-ink; }
     .category-bar { @apply relative z-10 mx-[11px] mt-[2px] flex items-center gap-[7px] rounded-[16px] bg-white py-[11.5px] pr-3 pl-[8px] shadow-[0_6px_18px_rgba(0,0,0,0.08)]; }
-    .category-bar__list { @apply flex flex-1 items-center gap-[7px] overflow-hidden; }
+    .category-bar__list { @apply flex flex-1 items-center gap-[7px] overflow-x-auto; scrollbar-width: none; }
+    .category-bar__list::-webkit-scrollbar { display: none; }
     .category-bar__filter { @apply shrink-0 text-navy; }
 
     /* ---------- Navigasi bawah (beranda) ---------- */
@@ -124,8 +125,8 @@
 
     /* ---------- Tombol aksi melayang (+) ---------- */
     .fab {
-        @apply fixed bottom-[96px] z-30 flex size-[54px] items-center justify-center rounded-full bg-brand text-white shadow-[0_6px_16px_rgba(255,110,55,0.45)];
-        right: max(16px, calc(50% - 196.5px + 16px));
+        @apply fixed bottom-[80px] z-30 flex size-[54px] items-center justify-center rounded-full bg-brand text-white shadow-[0_6px_16px_rgba(255,110,55,0.45)];
+        right: max(16px, calc(50% - 180px + 16px));
     }
 }
 @layer components {

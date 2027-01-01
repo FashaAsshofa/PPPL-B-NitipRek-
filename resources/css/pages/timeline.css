@@ -4,7 +4,7 @@
 */
 @reference '../app.css';
 
-.timeline-feed { @apply mt-[4px] flex flex-col gap-[10px] pb-[22px]; }
+.timeline-feed { @apply mt-[4px] flex flex-col gap-[10px] pb-[96px]; }
 
 /* kartu yang tinggi kosong di bawah daftar titipan (sesuai desain) */
 .post-card--tall { @apply pb-[70px]; }
