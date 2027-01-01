@@ -6,6 +6,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -30,10 +31,29 @@ class ProfileController extends Controller
             'username' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('users', 'username')->ignore($user->id)],
             'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => ['sometimes', 'nullable', 'string', 'min:8'],
+            'foto_profil' => ['sometimes', 'nullable', 'image', 'max:2048'],
         ]);
 
         if (empty($dataPerubahan['password'])) {
             unset($dataPerubahan['password']);
+        }
+
+        unset($dataPerubahan['foto_profil']);
+
+        if ($request->hasFile('foto_profil')) {
+            $pathBaru = $request->file('foto_profil')->store('avatars', 'public');
+
+            if (! empty($user->foto_profil) && str_starts_with($user->foto_profil, 'avatars/')) {
+                Storage::disk('public')->delete($user->foto_profil);
+            }
+
+            $dataPerubahan['foto_profil'] = $pathBaru;
+        } elseif (empty($user->foto_profil)) {
+            // Simpan avatar bawaan berdasarkan username lama agar tidak hilang saat username diganti.
+            $defaultAvatar = 'images/avatars/'.strtolower((string) $user->username).'.png';
+            if (is_file(public_path($defaultAvatar))) {
+                $dataPerubahan['foto_profil'] = $defaultAvatar;
+            }
         }
 
         $user->update($dataPerubahan);

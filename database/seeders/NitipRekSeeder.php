@@ -39,10 +39,12 @@ class NitipRekSeeder extends Seeder
 
         $users = [];
         foreach ($userData as $username => $name) {
+            $avatar = "images/avatars/{$username}.png";
             $users[$username] = DB::table('users')->insertGetId([
                 'name'              => $name,
                 'username'          => $username,
                 'email'             => "{$username}@nitiprek.test",
+                'foto_profil'       => is_file(public_path($avatar)) ? $avatar : null,
                 'email_verified_at' => $now,
                 'password'          => $password,
                 'created_at'        => $now,

@@ -4,20 +4,35 @@
 @section('content')
 @include('components.app-bar', ['title' => 'Akun'])
 <main class="nr-account pb-8">
-    @if ($avatarUrl = $user->avatarUrl())
-        <img class="mx-auto size-24 rounded-full object-cover object-top" src="{{ $avatarUrl }}" alt="Foto profil {{ $user->name }}">
-    @else
-        @include('components.icon', ['name' => 'user', 'class' => 'mx-auto size-24'])
-    @endif
-    <h1 class="text-center mt-2">{{ $user->name }}</h1>
-
-    @if (session('status'))
-        <p class="mt-4" role="status">{{ session('status') }}</p>
-    @endif
-
-    <form action="{{ route('profil.update') }}" method="post">
+    <form action="{{ route('profil.update') }}" method="post" enctype="multipart/form-data">
         @csrf
         @method('PUT')
+
+        <label for="foto_profil" class="relative !mx-auto !my-0 block size-24 cursor-pointer" title="Ganti foto profil">
+            @if ($avatarUrl = $user->avatarUrl())
+                <img id="preview-foto-profil" class="size-24 rounded-full object-cover object-top" src="{{ $avatarUrl }}" alt="Foto profil {{ $user->name }}">
+            @else
+                <img id="preview-foto-profil" class="hidden size-24 rounded-full object-cover object-top" src="" alt="Foto profil {{ $user->name }}">
+                <span id="placeholder-foto-profil" class="block">
+                    @include('components.icon', ['name' => 'user', 'class' => 'mx-auto size-24'])
+                </span>
+            @endif
+            <span class="absolute right-0 bottom-0 flex size-7 items-center justify-center rounded-full border-2 border-white bg-brand text-white shadow">
+                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                </svg>
+            </span>
+        </label>
+        <input id="foto_profil" name="foto_profil" type="file" accept="image/*" class="sr-only">
+        <p class="mt-2 text-center text-xs text-mute">Ketuk foto untuk mengganti</p>
+        @error('foto_profil') <p class="mt-1 text-center text-xs text-red-600" role="alert">{{ $message }}</p> @enderror
+
+        <h1 class="text-center mt-2">{{ $user->name }}</h1>
+
+        @if (session('status'))
+            <p class="mt-4" role="status">{{ session('status') }}</p>
+        @endif
 
         <label for="name">Nama lengkap</label>
         <input id="name" name="name" value="{{ old('name', $user->name) }}" autocomplete="name" maxlength="255" required>
@@ -67,4 +82,17 @@
 @if ($errors->has('password'))
     <script>document.getElementById('ubah-password-dialog')?.showModal();</script>
 @endif
+<script>
+document.getElementById('foto_profil')?.addEventListener('change', function () {
+    const file = this.files?.[0];
+    if (!file) return;
+    const preview = document.getElementById('preview-foto-profil');
+    const placeholder = document.getElementById('placeholder-foto-profil');
+    if (preview) {
+        preview.src = URL.createObjectURL(file);
+        preview.classList.remove('hidden');
+    }
+    placeholder?.classList.add('hidden');
+});
+</script>
 @endsection

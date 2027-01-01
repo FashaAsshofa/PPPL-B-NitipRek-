@@ -14,7 +14,7 @@
 </div>
 <div class="nr-field">
 <label for="email">Email</label>
-<input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" maxlength="255" required>
+<input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" placeholder="Masukkan email kamu" maxlength="255" required>
 @error('email') <p class="text-red-600" role="alert">{{ $message }}</p> @enderror
 </div>
 <div class="nr-field">

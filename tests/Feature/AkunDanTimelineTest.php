@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AkunDanTimelineTest extends TestCase
@@ -198,5 +200,37 @@ class AkunDanTimelineTest extends TestCase
 
         $this->assertGuest();
         $this->assertDatabaseMissing('users', ['id' => $user->id]);
+    }
+
+    public function test_ubah_username_mempertahankan_foto_profil_dan_bisa_unggah_foto_baru(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create(['name' => 'Rina Maharani', 'username' => 'rina']);
+
+        // Ubah nama & username tanpa unggah foto baru -> foto bawaan tetap tersimpan.
+        $this->actingAs($user)->put(route('profil.update'), [
+            'name' => 'Rina Maharana',
+            'username' => 'rinaa',
+            'email' => $user->email,
+        ])->assertRedirectToRoute('profil.edit');
+
+        $this->assertSame('images/avatars/rina.png', $user->fresh()->foto_profil);
+        $this->assertStringEndsWith('images/avatars/rina.png', (string) $user->fresh()->avatarUrl());
+
+        // Unggah foto profil baru (PNG 1x1 valid tanpa butuh ekstensi GD).
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');
+        $file = UploadedFile::fake()->createWithContent('baru.png', $png);
+
+        $this->actingAs($user->fresh())->put(route('profil.update'), [
+            'name' => 'Rina Maharana',
+            'username' => 'rinaa',
+            'email' => $user->email,
+            'foto_profil' => $file,
+        ])->assertRedirectToRoute('profil.edit');
+
+        $fotoBaru = $user->fresh()->foto_profil;
+        $this->assertStringStartsWith('avatars/', (string) $fotoBaru);
+        Storage::disk('public')->assertExists($fotoBaru);
     }
 }
