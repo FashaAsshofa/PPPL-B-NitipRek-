@@ -23,6 +23,7 @@ class User extends Authenticatable
     'name',
     'username',   
     'email',
+    'foto_profil',
     'role',     
     'password',
 ];
@@ -81,9 +82,17 @@ class User extends Authenticatable
         return $this->hasMany(ReviewJastiper::class, 'jastiper_id');
     }
 
-    /** URL foto profil lokal berdasarkan username, atau null jika belum tersedia. */
+    /** URL foto profil (upload di storage, aset lokal di foto_profil, atau fallback berdasarkan username). */
     public function avatarUrl(): ?string
     {
+        if (! empty($this->foto_profil)) {
+            if (str_starts_with($this->foto_profil, 'images/')) {
+                return is_file(public_path($this->foto_profil)) ? asset($this->foto_profil) : null;
+            }
+
+            return asset('storage/'.$this->foto_profil);
+        }
+
         $file = 'images/avatars/'.strtolower((string) $this->username).'.png';
 
         return is_file(public_path($file)) ? asset($file) : null;
