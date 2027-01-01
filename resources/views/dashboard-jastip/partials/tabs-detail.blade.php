@@ -3,6 +3,7 @@
     $tabs = [
         'calon'  => ['Calon Pembeli', '92px', 'dashboard.calon-pembeli'],
         'pembeli' => ['Pembeli', '66px', 'dashboard.pembeli'],
+        // 1: Klik tab "Detail Jastip"
         'detail' => ['Detail Jastip', '67px', 'dashboard.detail'],
     ];
 @endphp

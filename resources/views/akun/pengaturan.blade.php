@@ -1,3 +1,4 @@
+{{-- 1: Buka halaman profil --}}
 @extends('layouts.app')
 @section('title', 'Pengaturan')
 @section('hide_status_bar', true)
@@ -15,6 +16,7 @@
 </span>
 @endif
 </div></header>
+{{-- 2: Klik tombol "Dashboard Jastip" --}}
 <a class="nr-panel nr-row border border-brand" href="{{ route('dashboard.jastip') }}">
 <img class="size-16 rounded-full bg-gray-100 object-contain" src="{{ asset('images/pengaturan-maskot.png') }}" alt="">
 <div class="flex-1"><strong>Dashboard Jastip</strong>

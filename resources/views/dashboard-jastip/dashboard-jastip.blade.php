@@ -1,4 +1,5 @@
 {{-- Figma: 6. Dashboard Jastip (220:3938) --}}
+{{-- 2.1.1.1.1.1: Load view dashboard_jastip --}}
 @extends('layouts.app')
 
 @section('title', 'Dashboard Jastip')
@@ -12,6 +13,7 @@
 
     <main class="flex flex-col gap-3 px-4">
         @forelse ($daftarJastip as $jastip)
+            {{-- 1: Pilih Jastip --}}
             <a href="{{ route('dashboard.calon-pembeli', $jastip->id) }}" class="jastip-card">
                 <span class="jastip-card__title">{{ $jastip->judul }}</span>
                 <span class="jastip-card__time">{{ $jastip->created_at?->locale('id')->diffForHumans() }}</span>

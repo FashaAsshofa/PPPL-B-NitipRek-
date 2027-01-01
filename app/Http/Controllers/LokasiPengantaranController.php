@@ -6,7 +6,14 @@ use App\Models\Pesanan;
 use App\Services\ProgresPengantaran;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-
+/**
+ * Tambahan untuk UC-10 (Anggi - Melihat Status Pesanan): controller endpoint GPS pengantaran otomatis.
+ * Dibuat sebagai penghubung antara halaman jastiper dan halaman progres pembeli:
+ * - simpan(): menerima koordinat GPS jastiper (POST /pesanan/{id}/lokasi), memvalidasi
+ *   lat/lng/accuracy, lalu menyerahkan penentuan status ke ProgresPengantaran.
+ * - baca(): mengembalikan posisi terakhir jastiper (GET /pesanan/{id}/lokasi) untuk
+ *   peta live di halaman progres pembeli.
+ */
 class LokasiPengantaranController extends Controller
 {
     /** Jastiper mengirim koordinat; status ditentukan sepenuhnya oleh server. */

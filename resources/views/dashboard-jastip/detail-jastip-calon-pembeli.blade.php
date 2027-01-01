@@ -1,4 +1,5 @@
 {{-- Figma: 6.1 Detail Jastip — Calon Pembeli (226:7598) --}}
+{{-- 1.1.1.1.1.1.1.1: Load view detail_jastip_calon_pembeli --}}
 @extends('layouts.app')
 
 @section('title', 'Dashboard Jastip — Calon Pembeli')

@@ -157,7 +157,6 @@ class PembayaranController extends Controller
                 ->withErrors(['verifikasi' => 'Belum ada bukti pembayaran yang bisa diverifikasi.']);
         }
 
-        // Revisi tampilan pembayaran (Anggi): flash "Pembayaran terverifikasi." dihapus.
         $jastip = $pesanan->postinganJastip;
         $daftarPembeli = $jastip->pesanan()
             ->with(['user', 'alamatPengantaran', 'itemPesanan.itemJastip'])

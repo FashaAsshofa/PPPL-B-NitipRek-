@@ -67,15 +67,19 @@ class JastipController extends Controller
     // ===== UC-09 (Anggi) =====
     public function getJastipSaya(Request $request): View
     {
+        // 2.1.1: getJastipSaya()
         $status = $request->query('status', 'tersedia');
 
+        // 2.1.1.1: ambil data postingan milik user
         $daftarJastip = Auth::user()->postinganJastip()
             ->with(['lokasiPostinganJastip', 'pesanan'])
             ->latest()
             ->get()
+            // 2.1.1.1.1: daftar jastip milik user
             ->filter(fn (PostinganJastip $jastip) => $jastip->kelompokDashboard() === $status)
             ->values();
 
+        // 2.1.1.1.1.1: Load view dashboard_jastip
         return view('dashboard-jastip.dashboard-jastip', [
             'daftarJastip' => $daftarJastip,
             'status' => $status,
@@ -85,11 +89,15 @@ class JastipController extends Controller
     // ===== UC-12 (Anggi) =====
     public function getDetailJastip(int $id_jastip): View
     {
+        // 1.1.1: getDetailJastip(id_jastip)
         // Hanya jastip milik pengguna yang sedang login.
+        // 1.1.1.1: ambil data postingan berdasarkan id_jastip
         $jastip = Auth::user()->postinganJastip()
+            // 1.1.1.1.1.1: Ambil data item_jastip berdasarkan id_jastip
             ->with(['user', 'lokasiPostinganJastip', 'itemJastip'])
             ->findOrFail($id_jastip);
 
+        // 1.1.1.1.1.1.1.1: Load View detail_jastip
         return view('dashboard-jastip.detail-jastip', [
             'jastip' => $jastip,
             'daftarItem' => $jastip->itemJastip,
