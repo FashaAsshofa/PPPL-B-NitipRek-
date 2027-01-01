@@ -16,12 +16,13 @@
     @php
         $menungguVerifikasi = $pesanan->pembayaran->contains('status_verifikasi', 'menunggu');
         [$labelStatus, $warna] = match ($pesanan->status) {
-            'diproses' => ['Dalam proses', '#eead14'],
+            // Label mengikuti Figma hi-fi (3. Pesanan): Belum diproses, Diproses, Selesai, Dibatalkan.
+            'diproses' => ['Diproses', '#eead14'],
             // Tambahan UC-10 (Anggi): status diantar ditampilkan di tab "Dalam proses".
-            'diantar' => ['Dalam proses', '#eead14'],
+            'diantar' => ['Diproses', '#eead14'],
             'selesai' => ['Selesai', '#31ac61'],
-            'batal' => ['Batal', '#df4a58'],
-            default => [$menungguVerifikasi ? 'Menunggu verifikasi' : 'Belum dibayar', '#333'],
+            'batal' => ['Dibatalkan', '#df4a58'],
+            default => ['Belum diproses', '#333'],
         };
     @endphp
     <article class="nr-panel">
